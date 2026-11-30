@@ -1,0 +1,38 @@
+name: Idea o mejora
+description: Una función nueva, un cambio de interfaz o algo que se puede hacer mejor
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Las mejores ideas de este proyecto han salido de jugar y encontrarse con
+        una fricción concreta. Cuéntala así: qué intentabas hacer y qué te
+        obligó a hacer el programa de más.
+
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema resuelve
+      description: La situación real, no la solución.
+    validations:
+      required: true
+
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Cómo lo harías
+      description: Interfaz, comportamiento, textos… lo que tengas en la cabeza.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Zona
+      options:
+        - Ventana / interfaz
+        - Conexión / rutas
+        - Rendimiento
+        - Documentación
+        - Otra
+    validations:
+      required: true

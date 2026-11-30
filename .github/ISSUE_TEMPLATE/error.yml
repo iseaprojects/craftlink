@@ -1,0 +1,93 @@
+name: Error
+description: Algo no funciona como debería (no conecta, se corta, la ventana se queda rara…)
+title: "[Error] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cuanto más concreto sea el reporte, menos preguntas hay que hacer después.
+        Si puedes, adjunta una captura y las últimas líneas del registro
+        (**[Copiar registro]** en la ventana, o la salida de `--cli`).
+
+  - type: input
+    id: version
+    attributes:
+      label: Versión de CraftLink
+      description: Sale en la esquina superior derecha de la ventana.
+      placeholder: "0.3.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Sistema operativo
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux (AppImage)
+        - Linux (tarball)
+        - Otro
+    validations:
+      required: true
+
+  - type: dropdown
+    id: rol
+    attributes:
+      label: ¿En qué lado pasa?
+      options:
+        - Host (el que abre el mundo)
+        - Invitado (el que se une)
+        - Los dos
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ruta
+    attributes:
+      label: Modo de ruta
+      options:
+        - Inteligente
+        - Automático
+        - Solo directo
+        - Forzar relay
+        - No lo sé / no aplica
+    validations:
+      required: true
+
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      description: Qué hiciste, en orden, desde que abriste CraftLink.
+      placeholder: |
+        1. Abrí el mundo en LAN
+        2. Pulsé «Ser Host»
+        3. El invitado pegó el código…
+    validations:
+      required: true
+
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué esperabas y qué pasó
+    validations:
+      required: true
+
+  - type: textarea
+    id: registro
+    attributes:
+      label: Registro
+      description: Pega aquí las líneas relevantes (quita el código de sala y los SteamID si no quieres compartirlos).
+      render: text
+
+  - type: checkboxes
+    id: comprobado
+    attributes:
+      label: Antes de enviar
+      options:
+        - label: He probado con la última versión publicada.
+          required: true
+        - label: He mirado el LEEME y los problemas frecuentes.
+          required: true

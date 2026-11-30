@@ -1,0 +1,17 @@
+#!/bin/sh
+# Lanzador del AppImage de CraftLink.
+set -e
+HERE="$(dirname "$(readlink -f "$0")")"
+: "${APPDIR:=$HERE}"
+export APPDIR
+
+# Steam escribe appcache/, logs/, steam_appid.txt y las librerías del cliente
+# en la carpeta actual, y dentro de un AppImage el montaje es de solo lectura:
+# se trabaja desde una carpeta del usuario.
+export CRAFTLINK_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/craftlink"
+mkdir -p "$CRAFTLINK_DATA_DIR"
+
+# libsteam_api.so va dentro del AppImage, junto al binario.
+export LD_LIBRARY_PATH="$APPDIR/usr/bin:$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+exec "$APPDIR/usr/bin/craftlink" "$@"

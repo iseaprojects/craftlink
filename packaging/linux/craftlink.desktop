@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=CraftLink
+GenericName=Minecraft LAN por Internet
+Comment=Juega mundos LAN de Minecraft por Internet usando Steam P2P, sin TUN/TAP
+Exec=craftlink
+Icon=craftlink
+Terminal=false
+Categories=Game;Network;
+Keywords=minecraft;lan;steam;p2p;tunel;
+StartupWMClass=CraftLink
+X-AppImage-Version=0.3.1

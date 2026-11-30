@@ -1,0 +1,34 @@
+[package]
+name = "craftlink"
+version = "0.3.1"
+edition = "2021"
+description = "CraftLink - Juega mundos LAN de Minecraft por Internet usando la red P2P de Steam (sin TUN/TAP)"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "io-util", "sync", "signal"] }
+steamworks = "0.13"
+# El crate `steamworks` declara `pub use steamworks_sys as sys`, pero también un
+# `use` privado del mismo nombre que lo deja inalcanzable desde fuera. Como el
+# transporte necesita los tipos y funciones nativas de `ISteamNetworkingSockets`
+# (los wrappers del crate esconden los flags de ruta), se declara aquí con la
+# misma versión exacta que usa `steamworks` para que sea el mismo crate.
+steamworks-sys = "=0.13.0"
+socket2 = "0.5"
+eframe = "0.37.0"
+raw-window-handle = "0.6"
+# Lectura del portapapeles para el botón «Pegar y conectar». egui sólo sabe
+# escribir en él; eframe ya usa `arboard` por debajo, así que no añade compilación.
+arboard = { version = "3", default-features = false }
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+[target."cfg(unix)".dependencies]
+# Para extraer `steamclient.so` del ZIP del CDN de Valve sin depender de
+# `unzip`/`python3`: el AppImage y el tarball tienen que funcionar en cualquier
+# distribución. Sólo DEFLATE, que es lo que usa Valve.
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }

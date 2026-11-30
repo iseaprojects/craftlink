@@ -1,0 +1,114 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_JOBS: 4
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Caché de Cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Empaquetar
+        shell: pwsh
+        run: ./scripts/empaquetar-windows.ps1
+
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*.zip
+          if-no-files-found: error
+
+  linux:
+    name: Linux x86-64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev fuse libfuse2 squashfs-tools zsync
+
+      - name: Toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Caché de Cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: appimagetool
+        run: |
+          curl -L -sS --fail -o /tmp/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+          echo "APPIMAGETOOL=/tmp/appimagetool" >> "$GITHUB_ENV"
+          # En un runner no hay FUSE montado; el runtime se extrae y se ejecuta.
+          echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
+
+      - name: Empaquetar
+        run: ./scripts/empaquetar-linux.sh
+
+      - name: Subir artefactos
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/linux/*.tar.gz
+            dist/linux/*.AppImage
+          if-no-files-found: error
+
+  publicar:
+    name: Publicar
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar artefactos
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: "*"
+          merge-multiple: false
+
+      # download-artifact deja dist/windows/*.zip y dist/linux/*
+      - name: Reordenar y calcular sumas
+        run: |
+          mv dist/windows/*.zip dist/
+          rmdir dist/windows
+          cd dist
+          sha256sum CraftLink-*.zip linux/*.tar.gz linux/*.AppImage > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Crear el release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: CraftLink ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/CraftLink-*.zip
+            dist/linux/*.tar.gz
+            dist/linux/*.AppImage
+            dist/SHA256SUMS.txt

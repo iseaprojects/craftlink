@@ -1,0 +1,11 @@
+# Configuración de enlace para Linux.
+#
+# `libsteam_api.so` se enlaza como biblioteca compartida, y el cargador de Linux
+# no busca junto al ejecutable (a diferencia de Windows con las DLL). Con un
+# RUNPATH de `$ORIGIN` el binario encuentra la .so que se distribuye a su lado,
+# sin tocar LD_LIBRARY_PATH ni instalar nada en el sistema.
+[target.x86_64-unknown-linux-gnu]
+rustflags = ["-C", "link-arg=-Wl,-rpath,$ORIGIN", "-C", "link-arg=-Wl,--enable-new-dtags"]
+
+[target.aarch64-unknown-linux-gnu]
+rustflags = ["-C", "link-arg=-Wl,-rpath,$ORIGIN", "-C", "link-arg=-Wl,--enable-new-dtags"]

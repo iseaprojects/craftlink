@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Cómo se usa CraftLink
+    url: https://github.com/iseaprojects/craftlink/blob/main/README.md
+    about: Guía rápida, modos de ruta y preguntas frecuentes.
+  - name: Arquitectura y decisiones
+    url: https://github.com/iseaprojects/craftlink/blob/main/docs/ARQUITECTURA.md
+    about: Hilos, protocolo, transporte y SmartRoute antes de tocar el código.
+  - name: Seguridad
+    url: https://github.com/iseaprojects/craftlink/blob/main/SECURITY.md
+    about: Cómo reportar un problema de seguridad en privado.

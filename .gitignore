@@ -1,0 +1,26 @@
+# Compilación
+/target/
+/dist/
+
+# Restos de ejecución: Steam escribe estas carpetas y archivos junto al .exe
+/steam_appid.txt
+/appcache/
+/config/
+/logs/
+/userdata/
+steamclient64.dll
+tier0_s64.dll
+vstdlib_s64.dll
+steamclient.so
+
+# Capturas, binarios y scripts sueltos de desarrollo
+/image*.png
+/fix-firewall.ps1
+/*.AppImage
+/*.zip
+/*.tar.gz
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
