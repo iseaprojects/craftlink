@@ -37,12 +37,29 @@ if (-not $SkipBuild) {
     if ($LASTEXITCODE -ne 0) { throw "cargo build falló (código $LASTEXITCODE)" }
 }
 
-$exe = Join-Path $root 'target\release\craftlink.exe'
-$steamApi = Join-Path $root 'target\release\steam_api64.dll'
-foreach ($f in @($exe, $steamApi)) {
-    if (-not (Test-Path $f)) {
-        throw "Falta $f. Compila antes con 'cargo build --release'."
-    }
+$targetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $root 'target' }
+$exe = Join-Path $targetDir 'release\craftlink.exe'
+if (-not (Test-Path $exe)) {
+    throw "Falta $exe. Compila antes con 'cargo build --release'."
+}
+
+# `steam_api64.dll` la copia el build script de `steamworks-sys` a OUT_DIR, no
+# al directorio del binario. Se busca en los sitios donde puede estar.
+$candidatos = @(
+    (Join-Path $targetDir 'release\steam_api64.dll')
+    (Get-ChildItem (Join-Path $targetDir 'release\build') -Directory -Filter 'steamworks-sys-*' -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending |
+        ForEach-Object { Join-Path $_.FullName 'out\steam_api64.dll' } |
+        Select-Object -First 1)
+    (Get-ChildItem (Join-Path $env:USERPROFILE '.cargo\registry\src') -Directory -ErrorAction SilentlyContinue |
+        ForEach-Object { Join-Path $_.FullName 'steamworks-sys-0.13.0\lib\steam\redistributable_bin\win64\steam_api64.dll' } |
+        Where-Object { Test-Path $_ } |
+        Select-Object -First 1)
+) | Where-Object { $_ -and (Test-Path $_) }
+
+$steamApi = $candidatos | Select-Object -First 1
+if (-not $steamApi) {
+    throw "No encuentro steam_api64.dll en target ni en el registro de Cargo."
 }
 
 $dist = Join-Path $root 'dist'

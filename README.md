@@ -208,6 +208,7 @@ src/
   main.rs        GUI (egui), proxy TCP, anuncio LAN, Host, Invitado, protocolo y tests
   sockets.rs     Transporte SDR: dos vports, SmartRoute, búferes y cola de reintento
   bin/gsprobe.rs Sonda de laboratorio: ¿hablan dos GameServer anónimos por P2P?
+build.rs         Copia la biblioteca de Steam junto al ejecutable al compilar
 docs/
   ARQUITECTURA.md  Hilos, protocolo, rutas, métricas y decisiones
   COMPILAR.md      Compilación, dependencias del sistema y empaquetado

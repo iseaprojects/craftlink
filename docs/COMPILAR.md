@@ -67,10 +67,11 @@ cargo run --release            # ventana
 cargo run --release -- --cli   # consola
 ```
 
-En Windows, `steam_api64.dll` tiene que estar junto al `.exe`; Cargo la deja en
-`target\release\` al compilar. En Linux, el `.cargo/config.toml` del repo añade
-un `RUNPATH` de `$ORIGIN`, así que `libsteam_api.so` se busca junto al binario
-sin tocar `LD_LIBRARY_PATH`.
+En Windows, `steam_api64.dll` tiene que estar junto al `.exe`. El `build.rs` del
+repo la copia ahí al compilar (la saca de la salida de `steamworks-sys`), así
+que `cargo run` funciona en un clon limpio. En Linux, el `.cargo/config.toml`
+añade un `RUNPATH` de `$ORIGIN`, así que `libsteam_api.so` se busca junto al
+binario sin tocar `LD_LIBRARY_PATH`.
 
 ## Empaquetar
 
