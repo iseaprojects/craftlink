@@ -1,7 +1,7 @@
 # CraftLink
 
 [![CI](https://github.com/iseaprojects/craftlink/actions/workflows/ci.yml/badge.svg)](https://github.com/iseaprojects/craftlink/actions/workflows/ci.yml)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.0-3ddc84)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.1-3ddc84)](CHANGELOG.md)
 [![Plataformas](https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux-4c8dff)](#descarga)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-8a63ff)](LICENSE)
 
@@ -31,6 +31,7 @@ No hace falta cuenta de Steam ni tener Steam abierto: CraftLink arranca como *ga
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Estado y limitaciones](#estado-y-limitaciones)
 - [Seguridad](#seguridad)
+- [Contribuir](#contribuir)
 - [Licencia](#licencia)
 
 ## Por qué existe
@@ -134,9 +135,7 @@ Dos columnas y un registro fijo abajo:
 - Si estrechas la ventana por debajo de 820 px, las columnas se apilan.
 - Tema oscuro/claro y escalado de Windows.
 
-Con la sesión abierta, la tarjeta del invitado muestra la ruta real (`🟢 Directa P2P` o `🔵 Relay SDR` con su POP), la IP:puerto que ve Steam, el ping y la velocidad:
-
-![Tarjeta del invitado por relay con ping y KB/s reales](docs/img/invitado-relay.png)
+Con la sesión abierta, la tarjeta del invitado muestra la ruta real (`🟢 Directa P2P` o `🔵 Relay SDR` con su POP), la IP:puerto que ve Steam, el ping y la velocidad medidos sobre el túnel.
 
 ## Modo consola
 
@@ -242,7 +241,7 @@ scripts/         Empaquetado para Windows y Linux
 
 ## Estado y limitaciones
 
-- Versión **0.4.0**, en desarrollo activo. Ver [`CHANGELOG.md`](CHANGELOG.md).
+- Versión **0.4.1**, en desarrollo activo. Ver [`CHANGELOG.md`](CHANGELOG.md).
 - Windows x64 y Linux x86-64. macOS no está soportado (Steam SDR sí existe, pero no se prueba).
 - AppID **480** («Spacewar»), el de pruebas de Valve: por eso no hace falta cuenta ni tener Steam abierto. Es el mismo que usan muchas herramientas de este tipo.
 - El PIN no es criptografía: evita que entre quien no lo sabe, no protege el contenido. El cifrado y la autenticación del tráfico los pone Steam.
@@ -251,6 +250,10 @@ scripts/         Empaquetado para Windows y Linux
 ## Seguridad
 
 El tráfico va cifrado y autenticado por Steam: un tercero no puede leerlo ni suplantar a un peer sin su SteamID. Aun así, CraftLink es una herramienta para jugar con gente de confianza: el Host acepta conexiones de cualquiera que tenga el código, y el PIN es sólo una puerta. Para reportar un problema, mira [`SECURITY.md`](SECURITY.md).
+
+## Contribuir
+
+CraftLink tiene licencia MIT y acepta parches. Los errores y las ideas van a [Issues](https://github.com/iseaprojects/craftlink/issues); las reglas están en [`CONTRIBUTING.md`](CONTRIBUTING.md). Para un problema de seguridad, no abras un issue público: sigue [`SECURITY.md`](SECURITY.md).
 
 ## Licencia
 

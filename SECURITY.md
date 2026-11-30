@@ -1,5 +1,12 @@
 # Seguridad
 
+## Versiones soportadas
+
+| Versión | Soportada |
+|---|---|
+| 0.4.x | Sí |
+| 0.3.x y anteriores | No |
+
 ## Qué protege CraftLink y qué no
 
 - **El tráfico va cifrado y autenticado por Steam** (SDR). Un tercero no puede
@@ -23,13 +30,12 @@ sobre una red de terceros (Valve), con una autenticación por PIN de juguete.
 
 ## Reportar un problema
 
-Este repositorio es privado. Para reportar una vulnerabilidad:
-
-1. Abre un **aviso privado de seguridad** en la pestaña *Security* →
-   *Report a vulnerability*, o
-2. escribe directamente al mantenedor por el canal habitual.
+El repositorio es público. Para una vulnerabilidad, abre un **aviso privado de
+seguridad** en la pestaña *Security* → *Report a vulnerability* de GitHub. No
+abras un issue público con los detalles.
 
 Incluye versión, sistema operativo, modo (Host/Invitado), modo de ruta, los
-pasos y el registro. No publiques el código de sala ni el SteamID de nadie.
+pasos y el registro. Antes de pegarlo, quita el código de sala, los SteamID y
+cualquier IP pública que no quieras compartir.
 
 Se intentará responder en unos días. No hay programa de recompensas.

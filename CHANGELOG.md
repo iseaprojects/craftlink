@@ -4,6 +4,13 @@ Todos los cambios relevantes de CraftLink. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
+## [0.4.1] - 2026-11-30
+
+### Arreglado
+
+- El aviso verde de la ventana ya no enseña el código de sala al arrancar: el
+  código sólo aparece cuando de verdad hay una sala abierta (o se pega uno).
+
 ## [0.4.0] - 2026-11-30
 
 ### Añadido

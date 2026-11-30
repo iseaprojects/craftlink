@@ -1,6 +1,6 @@
 # Arquitectura de CraftLink
 
-Documento técnico de cómo está construido CraftLink 0.4.0: procesos, hilos,
+Documento técnico de cómo está construido CraftLink 0.4.1: procesos, hilos,
 protocolo, transporte, rutas y telemetría. Está pensado para quien vaya a tocar
 el código, no para quien sólo quiera jugar (para eso, [`../README.md`](../README.md)).
 
@@ -231,7 +231,7 @@ y **52 bits útiles** (`Instance` + `AccountID`). CraftLink los codifica en
 **12 caracteres base36** agrupados de cuatro en cuatro:
 
 ```text
-CL-0028-B2J0-90RE   ⇄   90298544248098824
+CL-0000-9C8B-7A6D   ⇄   90200000000000002
 ```
 
 La lectura tolera mayúsculas, minúsculas y que se pegue sin guiones. Como el

@@ -1,4 +1,4 @@
-CraftLink 0.4.0 — Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
+CraftLink 0.4.1 — Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
 =====================================================================
 
 QUÉ ES
@@ -11,6 +11,11 @@ ni Hamachi/ZeroTier.
 NO hace falta cuenta de Steam y NO hace falta tener Steam abierto: CraftLink
 arranca como "game server anónimo" y Valve le da su propia identidad.
 
+
+NOVEDADES DE LA 0.4.1
+---------------------
+* El código de sala ya no aparece en el aviso verde al arrancar: hasta que no
+  pulsas [Ser Host] (o pegas un código), CraftLink sólo dice que está listo.
 
 NOVEDADES DE LA 0.4.0
 ---------------------
@@ -220,8 +225,8 @@ CÓDIGO DE CONEXIÓN
 ------------------
 El Host ve dos formas del mismo código:
 
-    CL-0028-B2J0-90RE           (corta, para dictarla)
-    90298544248098824           (el SteamID completo)
+    CL-0000-9C8B-7A6D           (corta, para dictarla)
+    90200000000000002           (el SteamID completo)
 
 Cualquiera de las dos vale. La corta no distingue mayúsculas ni minúsculas y
 tolera que se pegue sin guiones (CL0028B2J090RE). El número largo es el
@@ -364,7 +369,7 @@ defecto: el relay sólo se queda si mejora de verdad, es decir, si
 Si la ruta que debía ser directa ya salió por relay (red sin P2P), CraftLink
 se ahorra la segunda medición. El registro lo cuenta todo:
 
-    [Ruta] Conectando con CL-0028-B6OJ-C55M por el vport 0 (ruta directa).
+    [Ruta] Conectando con CL-0000-1A2B-3C4D por el vport 0 (ruta directa).
     [SmartRoute] Midiendo la ruta del vport 0…
     [SmartRoute] Vport 0: mediana 12 ms, jitter 0.0 ms, score 12.0.
                  Abriendo el vport 1 para comparar…
@@ -379,10 +384,10 @@ tocar la sesión de Minecraft.
 
 En el panel y en la tarjeta del invitado, cada enlace muestra su ruta real:
 
-    P2P con 90298557890172954 establecida: 🟢 Directa P2P ·
-    192.168.1.103:52733 · vport 0 · 12 ms
+    P2P con 90200000000000001 establecida: 🟢 Directa P2P ·
+    192.168.1.50:52733 · vport 0 · 12 ms
 
-    P2P con 90298557890172954 establecida: 🔵 Relay SDR (POP: lta) ·
+    P2P con 90200000000000001 establecida: 🔵 Relay SDR (POP: lta) ·
     vport 1 · 158 ms
 
 En los dos casos el tráfico va cifrado y autenticado por Steam: un tercero
@@ -393,7 +398,7 @@ QUÉ SE VE DE CADA JUGADOR
 -------------------------
 Cada fila del panel del Host (y la tarjeta del invitado) muestra esto:
 
-    CL-0028-B769-WQQQ   🟢 Directa P2P   192.168.1.103:52733
+    CL-0000-5E6F-7A8B   🟢 Directa P2P   192.168.1.50:52733
     Ping: 45 ms  |  ↓ 12,4 KB/s · ↑ 3,1 KB/s  |  2 conex. MC
     Tráfico total: 0.42 MB
 

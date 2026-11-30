@@ -1,7 +1,7 @@
 # CraftLink
 
 [![CI](https://github.com/iseaprojects/craftlink/actions/workflows/ci.yml/badge.svg)](https://github.com/iseaprojects/craftlink/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.4.0-3ddc84)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.4.1-3ddc84)](CHANGELOG.md)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4c8dff)](#download)
 [![License](https://img.shields.io/badge/license-MIT-8a63ff)](LICENSE)
 
@@ -31,6 +31,7 @@ You don't need a Steam account or Steam running: CraftLink starts as an *anonymo
 - [Project layout](#project-layout)
 - [Status and limitations](#status-and-limitations)
 - [Security](#security)
+- [Contributing](#contributing)
 - [License](#license)
 
 ## Why it exists
@@ -133,9 +134,7 @@ Two columns and a fixed log at the bottom:
 - If you narrow the window below 820 px, the columns stack.
 - Dark/light theme and Windows scaling.
 
-With the session open, the guest's card shows the real route (`🟢 Direct P2P` or `🔵 SDR relay` with its POP), the IP:port Steam sees, the ping and the rate:
-
-![Guest card over relay with real ping and KB/s](docs/img/invitado-relay.png)
+With the session open, the guest's card shows the real route (`🟢 Direct P2P` or `🔵 SDR relay` with its POP), the IP:port Steam sees, the ping and the rate measured on the tunnel.
 
 ## Console mode
 
@@ -239,7 +238,7 @@ scripts/         Windows and Linux packaging
 
 ## Status and limitations
 
-- Version **0.4.0**, under active development. See [`CHANGELOG.md`](CHANGELOG.md).
+- Version **0.4.1**, under active development. See [`CHANGELOG.md`](CHANGELOG.md).
 - Windows x64 and Linux x86-64. macOS is not supported (Steam SDR exists there, but it is untested).
 - AppID **480** (“Spacewar”), Valve's test app: that is why no account is needed and Steam doesn't have to be running. Many tools of this kind use the same one.
 - The PIN is not cryptography: it keeps out people who don't know it, it does not protect the content. Encryption and authentication of the traffic are Steam's job.
@@ -248,6 +247,10 @@ scripts/         Windows and Linux packaging
 ## Security
 
 Traffic is encrypted and authenticated by Steam: a third party cannot read it or impersonate a peer without its SteamID. Even so, CraftLink is a tool for playing with people you trust: the Host accepts connections from anyone holding the code, and the PIN is only a door. To report a problem, see [`SECURITY.md`](SECURITY.md).
+
+## Contributing
+
+CraftLink is MIT-licensed and open to patches. Bugs and ideas go to [Issues](https://github.com/iseaprojects/craftlink/issues); the rules (in Spanish) are in [`CONTRIBUTING.md`](CONTRIBUTING.md). For a security problem, do not open a public issue: follow [`SECURITY.md`](SECURITY.md).
 
 ## License
 

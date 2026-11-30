@@ -1,4 +1,4 @@
-CraftLink 0.4.0 - Minecraft LAN over the Internet (Steam P2P, no TUN/TAP)
+CraftLink 0.4.1 - Minecraft LAN over the Internet (Steam P2P, no TUN/TAP)
 ========================================================================
 
 WHAT IT IS
@@ -68,6 +68,6 @@ IF SOMETHING FAILS
   firewall blocking it. The full log is in the window's log panel.
 * The guest does not see the world: wait 3 s (the announcement repeats every
   1.5 s) and check that the code is right and the host window is still open.
-* The AppImage does nothing: chmod +x CraftLink-0.4.0-x86_64.AppImage first.
+* The AppImage does nothing: chmod +x CraftLink-0.4.1-x86_64.AppImage first.
 
 CraftLink is not affiliated with Mojang, Microsoft or Valve. MIT license.

@@ -3362,10 +3362,9 @@ async fn run_gui(
         }
     };
     emit!("Steam: AnonGameServer {}", me.raw());
-    ui_set(
-        Fase::Listo,
-        tf!("Ready · code {}", encode_short_code(me.raw())),
-    );
+    // El código de sala no se enseña hasta que hay sala: hasta aquí sólo
+    // sabemos que Steam respondió.
+    ui_set(Fase::Listo, t!("Ready").to_string());
 
     // El emisor debe seguir vivo: si se suelta, `esperar_parada` interpreta el
     // cierre del canal como una orden de parada.

@@ -82,7 +82,7 @@ The alternative route took too long	La ruta alternativa tardó demasiado
 The previous session is still open	La sesión anterior sigue abierta
 The probes got no answer	Las sondas no obtuvieron respuesta
 Clear	Limpiar
-Ready · code {}	Listo · código {}
+Ready	Listo
 Anonymous logon: reason {:?} (retrying={})	Logon anónimo: motivo {:?} (reintentando={})
 Measures the round trip over both routes and uses the one that really performs better.	Mide la ida y vuelta por las dos rutas y usa la que de verdad va mejor.
 Measuring the link…	Midiendo el enlace…
