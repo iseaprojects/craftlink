@@ -34,7 +34,7 @@ jobs:
         run: ./scripts/empaquetar-windows.ps1
 
       - name: Subir artefacto
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows
           path: dist/*.zip
@@ -70,7 +70,7 @@ jobs:
         run: ./scripts/empaquetar-linux.sh
 
       - name: Subir artefactos
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux
           path: |
