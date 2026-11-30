@@ -101,11 +101,22 @@ jobs:
           sha256sum CraftLink-*.zip linux/*.tar.gz linux/*.AppImage > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      # Las notas salen de CHANGELOG.md: la sección de la versión etiquetada.
+      - name: Notas de la versión
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { dentro = 1; next }
+            dentro && /^## \[/ { exit }
+            dentro { print }
+          ' CHANGELOG.md > notas.md
+          cat notas.md
+
       - name: Crear el release
         uses: softprops/action-gh-release@v3
         with:
           name: CraftLink ${{ github.ref_name }}
-          generate_release_notes: true
+          body_path: notas.md
           fail_on_unmatched_files: true
           files: |
             dist/CraftLink-*.zip
