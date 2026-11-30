@@ -55,6 +55,7 @@ mkdir -p "$STAGE"
 install -m 755 "$BIN" "$STAGE/craftlink"
 install -m 644 "$SO" "$STAGE/libsteam_api.so"
 install -m 644 "$ROOT/packaging/linux/LEEME.txt" "$STAGE/LEEME.txt"
+install -m 644 "$ROOT/packaging/linux/README.txt" "$STAGE/README.txt"
 
 TAR="$DIST/CraftLink-$VERSION-linux-x86_64.tar.gz"
 rm -f "$TAR"
@@ -73,6 +74,7 @@ install -m 755 "$ROOT/packaging/linux/AppRun" "$APPDIR/AppRun"
 install -m 644 "$ROOT/packaging/linux/craftlink.png" "$APPDIR/craftlink.png"
 cp "$APPDIR/craftlink.png" "$APPDIR/.DirIcon"
 install -m 644 "$ROOT/packaging/linux/LEEME.txt" "$APPDIR/LEEME.txt"
+    install -m 644 "$ROOT/packaging/linux/README.txt" "$APPDIR/README.txt"
 sed "s/^X-AppImage-Version=.*/X-AppImage-Version=$VERSION/" \
     "$ROOT/packaging/linux/craftlink.desktop" > "$APPDIR/craftlink.desktop"
 

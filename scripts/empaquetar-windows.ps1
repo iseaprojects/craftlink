@@ -1,4 +1,4 @@
-# Empaqueta CraftLink para Windows x64.
+﻿# Empaqueta CraftLink para Windows x64.
 #
 #   pwsh -File scripts\empaquetar-windows.ps1
 #   pwsh -File scripts\empaquetar-windows.ps1 -SkipBuild
@@ -73,7 +73,7 @@ Copy-Item $steamApi (Join-Path $stage 'steam_api64.dll')
 Set-Content -Path (Join-Path $stage 'steam_appid.txt') -Value '480' -NoNewline -Encoding ascii
 
 # Textos y utilidades que van con el paquete.
-foreach ($f in @('CraftLink.cmd', 'autorizar-firewall.ps1', 'LEEME.txt')) {
+foreach ($f in @('CraftLink.cmd', 'autorizar-firewall.ps1', 'LEEME.txt', 'README.txt')) {
     Copy-Item (Join-Path $root "packaging\windows\$f") (Join-Path $stage $f)
 }
 

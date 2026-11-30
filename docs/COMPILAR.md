@@ -73,6 +73,21 @@ que `cargo run` funciona en un clon limpio. En Linux, el `.cargo/config.toml`
 añade un `RUNPATH` de `$ORIGIN`, así que `libsteam_api.so` se busca junto al
 binario sin tocar `LD_LIBRARY_PATH`.
 
+### Idiomas
+
+Los textos de origen están en inglés y las traducciones viven en `locales/`
+(ver [`locales/README.md`](../locales/README.md)). Para probar otra lengua sin
+tocar la configuración:
+
+```bash
+cargo run --release -- --lang es
+craftlink --cli --lang en          # la consola también cambia de idioma
+```
+
+`cargo test` incluye las pruebas del catálogo: si añades un texto sin
+traducirlo a `es.tsv`, falla y dice cuál.
+
+
 ## Empaquetar
 
 ### Windows

@@ -2,7 +2,9 @@
 /target/
 /dist/
 
-# Restos de ejecución: Steam escribe estas carpetas y archivos junto al .exe
+# Restos de ejecución: Steam escribe estas carpetas y archivos junto al .exe,
+# y CraftLink guarda ahí el idioma elegido
+/craftlink.cfg
 /steam_appid.txt
 /appcache/
 /config/

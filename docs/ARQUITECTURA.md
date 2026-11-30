@@ -253,10 +253,39 @@ SteamID cambia en cada ejecución, el código no se guarda ni se reutiliza.
 - **Una sola ventana y un solo binario**: el modo `--cli` reutiliza exactamente
   el mismo núcleo, así que cualquier función nueva aparece en los dos.
 
-## 12. Pruebas
+## 12. Idiomas
 
-- `cargo test`: 29 tests de protocolo (ida y vuelta, paquetes cortos), parseo
-  del anuncio LAN, códigos cortos, PIN, puertos y puntuación de rutas.
+Los textos visibles —ventana, consola, registro y mensajes de error— están en
+**inglés** dentro del código y pasan por `src/i18n.rs` antes de mostrarse. El
+español vive en `locales/es.tsv`; añadir otro idioma es copiar ese archivo,
+traducir la segunda columna y registrarlo en `IDIOMAS` (ver
+[`locales/README.md`](../locales/README.md)).
+
+- `t!("texto")` traduce un texto fijo; `tf!("texto {}", valor)` traduce y
+  formatea. `emit!` y `emit_err!` traducen su plantilla solas, incluidas las
+  que no llevan datos.
+- El idioma activo es un índice atómico (`ACTIVO`); las tablas se cargan una
+  vez (`OnceLock<Vec<HashMap<…>>>`) y una clave que falte devuelve el original,
+  así que una traducción incompleta nunca deja la interfaz en blanco.
+- `linea_dinamica` recupera los valores del texto ya formateado a partir de los
+  trozos fijos de la plantilla y los vuelve a insertar en la traducción. Por
+  eso las traducciones conservan el orden de los huecos: si no encajan, la
+  línea se queda en inglés en vez de salir a medias.
+- Orden de resolución al arrancar: `--lang`/`--idioma`, `CRAFTLINK_IDIOMA`,
+  `idioma=` en `craftlink.cfg`, idioma del sistema (registro de Windows o
+  `LC_ALL`/`LC_MESSAGES`/`LANG`) y, si no hay nada, inglés. La elección del
+  usuario se guarda en `craftlink.cfg`, junto al ejecutable.
+- Los motivos de cierre que viajan por la red (`TEXTO_EXPULSADO`,
+  `TEXTO_BLOQUEADO`) y el PIN (`MSG_PIN`) son constantes de protocolo y se
+  guardan siempre en español; `motivo_visible` los traduce al mostrarlos.
+
+## 13. Pruebas
+
+- `cargo test`: 39 tests de protocolo (ida y vuelta, paquetes cortos), parseo
+  del anuncio LAN, códigos cortos, PIN, puertos, puntuación de rutas y el motor
+  de idiomas (cobertura del catálogo, huecos, claves repetidas y cambio de
+  idioma).
+
 - `descarga_steamcmd` está marcado `#[ignore]` porque descarga ~15 MB; se lanza
   a mano con `cargo test -- --ignored`.
 - `src/bin/gsprobe.rs` es una sonda de laboratorio para comprobar si dos

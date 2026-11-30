@@ -1,4 +1,4 @@
-CraftLink 0.3.1 — Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
+CraftLink 0.4.0 — Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
 =====================================================================
 
 QUÉ ES
@@ -10,6 +10,18 @@ ni Hamachi/ZeroTier.
 
 NO hace falta cuenta de Steam y NO hace falta tener Steam abierto: CraftLink
 arranca como "game server anónimo" y Valve le da su propia identidad.
+
+
+NOVEDADES DE LA 0.4.0
+---------------------
+* CraftLink habla dos idiomas, inglés y español, y se cambia en caliente:
+  desde el menú del globo de la cabecera o con "idioma es" / "idioma en"
+  en la consola. No hay que reiniciar ni cerrar la sesión de Minecraft.
+* Al arrancar elige el idioma solo: --lang es, la variable CRAFTLINK_IDIOMA,
+  lo que elegiste la última vez (se guarda en craftlink.cfg) o el idioma de
+  Windows. Si no reconoce ninguno, arranca en inglés.
+* La consola acepta las órdenes en los dos idiomas: "expulsar" o "kick",
+  "modo" o "mode", "idioma" o "language"... y "ayuda" o "help" para la lista.
 
 
 NOVEDADES DE LA 0.3.1
@@ -62,6 +74,21 @@ DOS MODOS: VENTANA Y CONSOLA
 
 Al abrir la ventana no aparece ninguna consola negra. La ventana y la consola
 hacen exactamente lo mismo; elige la que te resulte cómoda.
+
+
+IDIOMAS
+-------
+CraftLink está en inglés y en español; el inglés es el idioma de origen y el
+español vive en locales/es.tsv. Se cambia de tres maneras:
+
+  Ventana    el botón del globo, arriba a la derecha, junto a [Modo claro].
+  Consola    idioma es   ó   idioma en   (también language <código>).
+  Al abrir   craftlink.exe --lang es
+             CRAFTLINK_IDIOMA=es
+             o la línea idioma=es de craftlink.cfg, junto al .exe.
+
+La elección se guarda en craftlink.cfg y se recuerda la próxima vez. Si más
+adelante se añade otro idioma, aparece solo en el menú y en "idioma".
 
 
 REQUISITOS
@@ -370,6 +397,7 @@ En modo --cli, mientras la sesión está abierta puedes escribir:
                           1 Inteligente · 2 Automático · 3 Solo Directo ·
                           4 Forzar Relay
     recalibrar            vuelve a medir la ruta
+    idioma <código>       cambia el idioma (es, en)
     ayuda                 recuerda esta lista
 
 El código es el corto (CL-…) o el número largo.

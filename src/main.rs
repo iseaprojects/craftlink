@@ -124,20 +124,43 @@ use tokio::sync::{mpsc, watch};
 
 use sockets::ModoRuta;
 
+// El idioma se decide al arrancar (argumento, variable de entorno, preferencia
+// guardada o sistema) y puede cambiarse en la ventana y en la consola.
+mod i18n;
+
 // ============================================================================
 // 0. Salida y estado compartido (consola o ventana)
 // ============================================================================
 
 /// Escribe una línea de registro. En el modo consola (`--cli`) va a stdout; en
 /// el modo ventana, al panel de registro de la GUI.
+///
+/// La plantilla se traduce antes de mostrarla: `emit!("Hola {}", quién)` sale en
+/// el idioma activo sin que cada llamada tenga que acordarse.
 macro_rules! emit {
     () => { $crate::salida(String::new()) };
+    ($texto:literal) => {{
+        let __linea = format!($texto);
+        $crate::salida($crate::i18n::linea_dinamica($texto, __linea))
+    }};
+    ($plantilla:literal, $($arg:expr),+ $(,)?) => {{
+        let __linea = format!($plantilla, $($arg),+);
+        $crate::salida($crate::i18n::linea_dinamica($plantilla, __linea))
+    }};
     ($($arg:tt)*) => { $crate::salida(format!($($arg)*)) };
 }
 
 /// Igual que `emit!` pero para errores (stderr en consola, misma caja en la GUI).
 macro_rules! emit_err {
     () => { $crate::salida_error(String::new()) };
+    ($texto:literal) => {{
+        let __linea = format!($texto);
+        $crate::salida_error($crate::i18n::linea_dinamica($texto, __linea))
+    }};
+    ($plantilla:literal, $($arg:expr),+ $(,)?) => {{
+        let __linea = format!($plantilla, $($arg),+);
+        $crate::salida_error($crate::i18n::linea_dinamica($plantilla, __linea))
+    }};
     ($($arg:tt)*) => { $crate::salida_error(format!($($arg)*)) };
 }
 
@@ -184,7 +207,7 @@ fn salida_error(linea: String) {
         .and_then(|c| c.lock().ok().map(|g| g.is_some()))
         .unwrap_or(false);
     if hay_ventana {
-        salida(format!("[error] {linea}"));
+        salida(tf!("[error] {linea}"));
     } else {
         eprintln!("{linea}");
     }
@@ -240,11 +263,11 @@ impl FilaPeer {
     fn ruta(&self) -> String {
         if self.relay {
             match &self.pop {
-                Some(pop) => format!("🔵 Relay SDR (POP: {pop})"),
-                None => "🔵 Relay SDR".to_string(),
+                Some(pop) => tf!("🔵 SDR relay (POP: {pop})"),
+                None => t!("🔵 SDR relay").to_string(),
             }
         } else {
-            "🟢 Directa P2P".to_string()
+            t!("🟢 Direct P2P").to_string()
         }
     }
 
@@ -259,8 +282,8 @@ impl FilaPeer {
     /// Línea de métricas en vivo que comparten la tabla del Host y el panel
     /// del invitado.
     fn metricas(&self) -> String {
-        format!(
-            "Ping: {}  |  ↓ {:.1} KB/s · ↑ {:.1} KB/s  |  {} conex. MC",
+        tf!(
+            "Ping: {}  |  ↓ {:.1} KB/s · ↑ {:.1} KB/s  |  {} MC conn.",
             self.ping(),
             self.rx_kbps,
             self.tx_kbps,
@@ -275,7 +298,7 @@ impl FilaPeer {
 
     /// Versión de una línea de las métricas, para columnas estrechas.
     fn metricas_corta(&self) -> String {
-        format!(
+        tf!(
             "{} · ↓ {:.1} ↑ {:.1} KB/s · {} MC · {:.2} MB",
             self.ping(),
             self.rx_kbps,
@@ -310,7 +333,7 @@ static ESTADO_UI: OnceLock<Arc<Mutex<EstadoUi>>> = OnceLock::new();
 fn iniciar_estado_ui() {
     let _ = ESTADO_UI.set(Arc::new(Mutex::new(EstadoUi {
         fase: Fase::Iniciando,
-        estado: "Conectando con Steam…".to_string(),
+        estado: t!("Connecting to Steam…").to_string(),
         codigo: None,
         codigo_corto: None,
         peers: Vec::new(),
@@ -390,13 +413,13 @@ enum OrigenMundo {
 fn validar_puerto(texto: &str) -> Result<u16, String> {
     let limpio = texto.trim();
     if limpio.is_empty() {
-        return Err("escribe un puerto TCP".to_string());
+        return Err(t!("enter a TCP port").to_string());
     }
     let puerto: u32 = limpio
         .parse()
-        .map_err(|_| format!("\"{limpio}\" no es un número de puerto"))?;
+        .map_err(|_| tf!("\"{limpio}\" is not a port number"))?;
     if puerto == 0 || puerto > u32::from(u16::MAX) {
-        return Err(format!("el puerto {puerto} no existe (1-65535)"));
+        return Err(tf!("port {puerto} does not exist (1-65535)"));
     }
     Ok(puerto as u16)
 }
@@ -630,7 +653,7 @@ fn encode_short_code(steam_id: u64) -> String {
 fn decode_connection_code(input: &str) -> Result<u64, String> {
     let limpio = input.trim();
     if limpio.is_empty() {
-        return Err("escribe un código de conexión".to_string());
+        return Err(t!("enter a connection code").to_string());
     }
 
     // Formato antiguo: sólo dígitos y con la longitud de un SteamID decimal.
@@ -638,7 +661,7 @@ fn decode_connection_code(input: &str) -> Result<u64, String> {
     if solo_digitos && (15..=20).contains(&limpio.chars().count()) {
         return limpio
             .parse::<u64>()
-            .map_err(|_| format!("\"{limpio}\" no es un ID de Steam válido"));
+            .map_err(|_| tf!("\"{limpio}\" is not a valid Steam ID"));
     }
 
     let mayusculas = limpio.to_ascii_uppercase();
@@ -648,13 +671,13 @@ fn decode_connection_code(input: &str) -> Result<u64, String> {
         .filter(|c| *c != '-' && !c.is_whitespace())
         .collect();
     if compacto.is_empty() {
-        return Err("el código está vacío".to_string());
+        return Err(t!("the code is empty").to_string());
     }
 
-    let payload = de_base36(&compacto)
-        .ok_or_else(|| format!("\"{limpio}\" no es un código de sala válido"))?;
+    let payload =
+        de_base36(&compacto).ok_or_else(|| tf!("\"{limpio}\" is not a valid room code"))?;
     if payload > MASCARA_PAYLOAD {
-        return Err("ese código no cabe en un SteamID".to_string());
+        return Err(t!("that code does not fit in a SteamID").to_string());
     }
     Ok(PREFIJO_ANON_GAMESERVER | payload)
 }
@@ -806,7 +829,7 @@ fn spawn_lan_listener() -> io::Result<watch::Receiver<Option<LanWorld>>> {
                     };
                     if changed {
                         emit!(
-                            "[LAN] Mundo detectado: \"{}\" -> 127.0.0.1:{}",
+                            "[LAN] World detected: \"{}\" -> 127.0.0.1:{}",
                             world.motd,
                             world.port
                         );
@@ -814,7 +837,7 @@ fn spawn_lan_listener() -> io::Result<watch::Receiver<Option<LanWorld>>> {
                     }
                 }
                 Err(e) => {
-                    emit_err!("[LAN] Error recibiendo multicast: {e}");
+                    emit_err!("[LAN] Error receiving multicast: {e}");
                     tokio::time::sleep(Duration::from_secs(1)).await;
                 }
             }
@@ -831,7 +854,7 @@ fn spawn_lan_announcer(local_port: u16, motd_rx: watch::Receiver<Option<String>>
         let socket = match create_lan_announcer_socket() {
             Ok(s) => UdpSocket::from_std(s).expect("socket UDP válido"),
             Err(e) => {
-                emit_err!("[Cliente] No se pudo crear el socket de anuncio: {e}");
+                emit_err!("[Client] Could not create the announcement socket: {e}");
                 return;
             }
         };
@@ -844,12 +867,20 @@ fn spawn_lan_announcer(local_port: u16, motd_rx: watch::Receiver<Option<String>>
             let motd = motd_rx
                 .borrow()
                 .clone()
-                .unwrap_or_else(|| "Mundo LAN".to_string());
-            let packet = format!("[MOTD]{}{}[/MOTD][AD]{}[/AD]", motd, LAN_SUFFIX, local_port);
+                .unwrap_or_else(|| t!("LAN World").to_string());
+            // El sufijo que ve el jugador se traduce; LAN_SUFFIX se queda en
+            // español porque es la marca que el Host busca para descartar
+            // anuncios generados por CraftLink.
+            let packet = format!(
+                "[MOTD]{}{}[/MOTD][AD]{}[/AD]",
+                motd,
+                t!(" (via Steam)"),
+                local_port
+            );
             if let Err(e) = socket.send_to(packet.as_bytes(), destination).await {
                 // No inundar la consola: el anuncio se repite cada 1,5 s.
                 if errors < 3 {
-                    emit_err!("[Cliente] No se pudo anunciar por UDP: {e}");
+                    emit_err!("[Client] Could not advertise over UDP: {e}");
                 }
                 errors = errors.saturating_add(1);
             }
@@ -1085,7 +1116,7 @@ fn ensure_steam_client_dlls() -> bool {
         let copiadas = copiar_librerias(&steam, dir);
         if !copiadas.is_empty() {
             emit!(
-                "[Steam] Cliente embebido copiado desde {}: {}",
+                "[Steam] Embedded client copied from {}: {}",
                 steam.display(),
                 copiadas.join(", ")
             );
@@ -1175,15 +1206,15 @@ fn descargar_cliente_steam(destino: &std::path::Path) -> bool {
     /// `CREATE_NO_WINDOW`: `steamcmd.exe` es de consola y abriría una ventana.
     const SIN_VENTANA: u32 = 0x0800_0000;
 
-    emit!("[Steam] No hay Steam instalado del que copiar las librerías.");
-    emit!("[Steam] Descargando el cliente oficial de Valve (~150 MB la primera");
-    emit!("[Steam] vez, sólo cuando no hay Steam). Puede tardar un minuto.");
+    emit!("[Steam] No Steam installation to copy the libraries from.");
+    emit!("[Steam] Downloading the official Valve client (~150 MB the first");
+    emit!("[Steam] time, only when Steam is not installed). It may take a minute.");
 
     let trabajo = std::env::temp_dir().join(format!("craftlink-steam-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&trabajo);
     if std::fs::create_dir_all(&trabajo).is_err() {
         emit_err!(
-            "[Steam] No se pudo crear la carpeta temporal {}",
+            "[Steam] Could not create the temporary folder {}",
             trabajo.display()
         );
         return false;
@@ -1200,7 +1231,7 @@ fn descargar_cliente_steam(destino: &std::path::Path) -> bool {
         .unwrap_or(false);
 
     if !descargado || !paquete.is_file() {
-        emit_err!("[Steam] No se pudo descargar {STEAMCMD_URL}");
+        emit_err!("[Steam] Could not download {STEAMCMD_URL}");
         let _ = std::fs::remove_dir_all(&trabajo);
         return false;
     }
@@ -1222,7 +1253,7 @@ fn descargar_cliente_steam(destino: &std::path::Path) -> bool {
         .unwrap_or(false);
 
     if !extraido_ok {
-        emit_err!("[Steam] No se pudo extraer el paquete descargado (¿falta tar?).");
+        emit_err!("[Steam] Could not extract the downloaded package (is tar missing?).");
         let _ = std::fs::remove_dir_all(&trabajo);
         return false;
     }
@@ -1230,7 +1261,7 @@ fn descargar_cliente_steam(destino: &std::path::Path) -> bool {
     // --- 2. Primera ejecución: se baja el cliente y deja las DLL -----------
     let steamcmd = cliente.join("steamcmd.exe");
     if !steamcmd.is_file() {
-        emit_err!("[Steam] El paquete descargado no traía steamcmd.exe.");
+        emit_err!("[Steam] The downloaded package did not contain steamcmd.exe.");
         let _ = std::fs::remove_dir_all(&trabajo);
         return false;
     }
@@ -1278,12 +1309,12 @@ fn descargar_cliente_steam(destino: &std::path::Path) -> bool {
     let _ = std::fs::remove_dir_all(&trabajo);
 
     if copiadas.is_empty() {
-        emit_err!("[Steam] La descarga no dejó las librerías esperadas.");
+        emit_err!("[Steam] The download did not leave the expected libraries.");
         return false;
     }
 
     emit!(
-        "[Steam] Cliente embebido instalado junto al ejecutable: {}",
+        "[Steam] Embedded client installed next to the executable: {}",
         copiadas.join(", ")
     );
     true
@@ -1303,15 +1334,15 @@ fn descargar_cliente_steam(destino: &std::path::Path) -> bool {
 /// (viene de serie en todas) y la carpeta temporal se borra al terminar.
 #[cfg(not(windows))]
 fn descargar_cliente_steam(destino: &std::path::Path) -> bool {
-    emit!("[Steam] No hay Steam instalado del que copiar la librería.");
-    emit!("[Steam] Descargando steamclient.so del CDN oficial de Valve...");
-    emit!("[Steam] Son unos 35 MB y sólo pasa la primera vez.");
+    emit!("[Steam] No Steam installation to copy the library from.");
+    emit!("[Steam] Downloading steamclient.so from Valve's official CDN...");
+    emit!("[Steam] It is about 35 MB and only happens the first time.");
 
     let trabajo = std::env::temp_dir().join(format!("craftlink-steam-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&trabajo);
     if std::fs::create_dir_all(&trabajo).is_err() {
         emit_err!(
-            "[Steam] No se pudo crear la carpeta temporal {}",
+            "[Steam] Could not create the temporary folder {}",
             trabajo.display()
         );
         return false;
@@ -1320,7 +1351,7 @@ fn descargar_cliente_steam(destino: &std::path::Path) -> bool {
     match descargar_linux(&trabajo, destino) {
         Ok(()) => {
             let _ = std::fs::remove_dir_all(&trabajo);
-            emit!("[Steam] Cliente embebido instalado: steamclient.so");
+            emit!("[Steam] Embedded client installed: steamclient.so");
             true
         }
         Err(e) => {
@@ -1338,25 +1369,26 @@ fn descargar_linux(trabajo: &std::path::Path, destino: &std::path::Path) -> Resu
     bajar(STEAM_MANIFIESTO, &manifiesto)?;
 
     let texto = std::fs::read_to_string(&manifiesto)
-        .map_err(|e| format!("no se pudo leer el manifiesto de Valve: {e}"))?;
-    let paquete = archivo_del_paquete(&texto, "bins_sdk_ubuntu12")
-        .ok_or_else(|| "el manifiesto de Valve no trae el paquete bins_sdk_ubuntu12".to_string())?;
+        .map_err(|e| tf!("could not read Valve's manifest: {e}"))?;
+    let paquete = archivo_del_paquete(&texto, "bins_sdk_ubuntu12").ok_or_else(|| {
+        t!("Valve's manifest does not contain the bins_sdk_ubuntu12 package").to_string()
+    })?;
 
     let zip = trabajo.join("cliente.zip");
     bajar(&format!("{STEAM_CDN}/{paquete}"), &zip)?;
 
-    let archivo = std::fs::File::open(&zip)
-        .map_err(|e| format!("no se pudo abrir el paquete descargado: {e}"))?;
-    let mut lector = zip::ZipArchive::new(archivo)
-        .map_err(|e| format!("el paquete no es un ZIP válido: {e}"))?;
+    let archivo =
+        std::fs::File::open(&zip).map_err(|e| tf!("could not open the downloaded package: {e}"))?;
+    let mut lector =
+        zip::ZipArchive::new(archivo).map_err(|e| tf!("the package is not a valid ZIP: {e}"))?;
     let mut entrada = lector
         .by_name("linux64/steamclient.so")
-        .map_err(|e| format!("el paquete no trae linux64/steamclient.so: {e}"))?;
+        .map_err(|e| tf!("the package does not contain linux64/steamclient.so: {e}"))?;
 
     let mut salida = std::fs::File::create(destino.join("steamclient.so"))
-        .map_err(|e| format!("no se pudo escribir steamclient.so: {e}"))?;
+        .map_err(|e| tf!("could not write steamclient.so: {e}"))?;
     std::io::copy(&mut entrada, &mut salida)
-        .map_err(|e| format!("no se pudo extraer steamclient.so: {e}"))?;
+        .map_err(|e| tf!("could not extract steamclient.so: {e}"))?;
     Ok(())
 }
 
@@ -1368,11 +1400,11 @@ fn bajar(url: &str, ruta: &std::path::Path) -> Result<(), String> {
         .arg(ruta)
         .arg(url)
         .status()
-        .map_err(|e| format!("no se pudo ejecutar curl (¿está instalado?): {e}"))?;
+        .map_err(|e| tf!("could not run curl (is it installed?): {e}"))?;
     if estado.success() && ruta.is_file() {
         Ok(())
     } else {
-        Err(format!("no se pudo descargar {url}"))
+        Err(tf!("could not download {url}"))
     }
 }
 
@@ -1439,21 +1471,19 @@ impl EstadoP2P {
         if self.activa {
             let via = if self.relay {
                 match &self.pop {
-                    Some(pop) => format!("🔵 Relay SDR (POP: {pop})"),
-                    None => "🔵 Relay SDR".to_string(),
+                    Some(pop) => tf!("🔵 SDR relay (POP: {pop})"),
+                    None => t!("🔵 SDR relay").to_string(),
                 }
             } else {
-                "🟢 Directa P2P".to_string()
+                t!("🟢 Direct P2P").to_string()
             };
-            format!(
-                "P2P con {} establecida: {via}{donde} · vport {}{ping}",
-                peer.raw(),
-                self.vport
-            )
+            let enlace = format!("{via}{donde}");
+            let cola = format!("vport {}{ping}", self.vport);
+            tf!("P2P with {} established: {} · {}", peer.raw(), enlace, cola)
         } else if self.conectando {
-            format!("P2P con {}: conectando…{donde}", peer.raw())
+            tf!("P2P with {}: connecting…{donde}", peer.raw())
         } else {
-            format!("P2P con {}: inactiva{donde}", peer.raw())
+            tf!("P2P with {}: inactive{donde}", peer.raw())
         }
     }
 }
@@ -1596,20 +1626,19 @@ impl HostBridge {
         }
         *actual = nuevo.to_string();
         if nuevo.is_empty() {
-            emit!("[Host] PIN desactivado: la sala vuelve a ser pública.");
+            emit!("[Host] PIN disabled: the room is public again.");
         } else {
             emit!(
-                "[Host] PIN de sala actualizado ({} cifras). Los que ya están \
-                 dentro siguen conectados.",
+                "[Host] Room PIN updated ({} digits). Those already inside stay connected.",
                 nuevo.chars().count()
             );
         }
         ui_set(
             Fase::Host,
             if nuevo.is_empty() {
-                "Sala pública (sin PIN)".to_string()
+                t!("Public room (no PIN)").to_string()
             } else {
-                "Sala protegida con PIN".to_string()
+                t!("Room protected with a PIN").to_string()
             },
         );
     }
@@ -1708,11 +1737,11 @@ impl HostBridge {
                 bloqueados.insert(id);
             }
             emit!(
-                "[Host] {} bloqueado. No podrá volver a entrar hasta cerrar la sesión.",
+                "[Host] {} blocked. They cannot rejoin until the session is closed.",
                 encode_short_code(id)
             );
         } else {
-            emit!("[Host] {} expulsado de la sala.", encode_short_code(id));
+            emit!("[Host] {} kicked from the room.", encode_short_code(id));
         }
         let _ = self.steam_tx.send(SteamCmd::CerrarSesion {
             peer,
@@ -1732,7 +1761,7 @@ impl HostBridge {
             Err(_) => 0,
         };
         if cuantos > 0 {
-            emit!("[Host] {cuantos} bloqueo(s) retirado(s).");
+            emit!("[Host] {cuantos} block(s) cleared.");
         }
         // El transporte es quien rechaza las conexiones entrantes: hay que
         // decirle que olvide la lista o el bloqueo seguiría vigente de hecho.
@@ -1759,7 +1788,7 @@ fn start_world_watcher(
             if differs {
                 if let Some(world) = current.as_ref() {
                     emit!(
-                        "[Host] Mundo actualizado: \"{}\" -> 127.0.0.1:{}",
+                        "[Host] World updated: \"{}\" -> 127.0.0.1:{}",
                         world.motd,
                         world.port
                     );
@@ -1783,7 +1812,7 @@ fn host_handle_packet(bridge: &Arc<HostBridge>, peer: SteamId, data: &[u8]) {
     if peer == bridge.me {
         if !bridge.warned_self.swap(true, Ordering::Relaxed) {
             emit!(
-                "[Host] AVISO: paquete de tu propio SteamID ({}); se descarta.",
+                "[Host] NOTICE: packet from your own SteamID ({}); dropped.",
                 peer.raw()
             );
         }
@@ -1819,7 +1848,7 @@ fn host_handle_packet(bridge: &Arc<HostBridge>, peer: SteamId, data: &[u8]) {
         let pin = bridge.pin();
         if !pin_aceptado(Some(&pin), &recibido) {
             emit!(
-                "[Host] {} intentó entrar con un PIN incorrecto.",
+                "[Host] {} tried to join with a wrong PIN.",
                 encode_short_code(peer.raw())
             );
             bridge.enviar(peer, CONN_CONTROL, ACTION_AUTH_REJECT, MSG_PIN.as_bytes());
@@ -1835,12 +1864,12 @@ fn host_handle_packet(bridge: &Arc<HostBridge>, peer: SteamId, data: &[u8]) {
         };
         if nueva {
             let como = if pin.is_empty() {
-                "sala pública"
+                t!("public room")
             } else {
-                "PIN correcto"
+                t!("correct PIN")
             };
             emit!(
-                "[Host] Jugador autenticado: {} ({como})",
+                "[Host] Player authenticated: {} ({como})",
                 encode_short_code(peer.raw())
             );
             bridge.muestrear();
@@ -1886,7 +1915,7 @@ fn host_handle_packet(bridge: &Arc<HostBridge>, peer: SteamId, data: &[u8]) {
             }
 
             emit!(
-                "[Host] Nueva conexión ConnID {} del peer {}",
+                "[Host] New ConnID {} connection from peer {}",
                 conn_id,
                 encode_short_code(peer.raw())
             );
@@ -1902,7 +1931,7 @@ fn host_handle_packet(bridge: &Arc<HostBridge>, peer: SteamId, data: &[u8]) {
                         host_tunnel(key, peer, conn_id, stream, out_rx, bridge_hijo).await;
                     }
                     Err(e) => {
-                        emit_err!("[Host] No se pudo abrir 127.0.0.1:{}: {e}", world.port);
+                        emit_err!("[Host] Could not open 127.0.0.1:{}: {e}", world.port);
                         bridge_hijo.conns.lock().unwrap().remove(&key);
                         bridge_hijo.enviar(peer, conn_id, ACTION_DISCONNECT, &[]);
                     }
@@ -1930,7 +1959,7 @@ fn host_handle_packet(bridge: &Arc<HostBridge>, peer: SteamId, data: &[u8]) {
             let existed = bridge.conns.lock().unwrap().remove(&key).is_some();
             if existed {
                 emit!(
-                    "[Host] Peer {} cerró la conexión ConnID {}",
+                    "[Host] Peer {} closed connection ConnID {}",
                     encode_short_code(peer.raw()),
                     conn_id
                 );
@@ -1990,7 +2019,7 @@ async fn host_tunnel(
     if notify_peer {
         bridge.enviar(peer, conn_id, ACTION_DISCONNECT, &[]);
     }
-    emit!("[Host] Conexión ConnID {conn_id} cerrada");
+    emit!("[Host] Connection ConnID {conn_id} closed");
 }
 
 /// Modo Host completo: averigua qué mundo servir (anuncio «Abrir en LAN» o un
@@ -2012,9 +2041,9 @@ async fn run_host(
     let pin = pin_inicial.trim().to_string();
     emit!();
     if pin.is_empty() {
-        emit!("[Host] Sala pública (sin PIN).");
+        emit!("[Host] Public room (no PIN).");
     } else {
-        emit!("[Host] Sala protegida: hará falta el PIN para entrar.");
+        emit!("[Host] Protected room: the PIN will be required to join.");
     }
 
     // El código ya es válido aunque falte el mundo: el invitado puede pegarlo
@@ -2023,16 +2052,16 @@ async fn run_host(
 
     let (world, manual) = match origen {
         OrigenMundo::Lan => {
-            emit!("[Host] Escuchando anuncios de Minecraft en 224.0.2.60:4445 ...");
-            emit!("[Host] Abre tu mundo en Minecraft con \"Abrir en LAN\".");
+            emit!("[Host] Listening for Minecraft announcements on 224.0.2.60:4445 ...");
+            emit!("[Host] Open your world in Minecraft with \"Open to LAN\".");
             ui_set(
                 Fase::Host,
-                "Esperando a que abras el mundo en Minecraft (Abrir en LAN)…".to_string(),
+                t!("Waiting for you to open the world in Minecraft (Open to LAN)…").to_string(),
             );
             let mut lan_rx = spawn_lan_listener()?;
             let world = wait_for_lan_world(&mut lan_rx).await?;
             emit!(
-                "[Host] Mundo listo: \"{}\" (127.0.0.1:{})",
+                "[Host] World ready: \"{}\" (127.0.0.1:{})",
                 world.motd,
                 world.port
             );
@@ -2043,8 +2072,7 @@ async fn run_host(
             // Sin multicast y sin esperas: el servidor ya está abierto (o lo
             // abrirá el usuario) en `127.0.0.1:<puerto>`.
             emit!(
-                "[Host] Servidor manual: \"{motd}\" -> 127.0.0.1:{puerto} \
-                 (sin esperar el anuncio LAN)."
+                "[Host] Manual server: \"{motd}\" -> 127.0.0.1:{puerto} (without waiting for the LAN announcement)."
             );
             let world = LanWorld { port: puerto, motd };
             let shared = Arc::new(Mutex::new(Some(world.clone())));
@@ -2055,9 +2083,9 @@ async fn run_host(
     let corto = encode_short_code(me.raw());
     emit!();
     emit!("==================================================================");
-    emit!("  Código de sala: {corto}");
-    emit!("  ID completo:    {}", me.raw());
-    emit!("  Pásale cualquiera de los dos a tu amigo. Cambia en cada ejecución.");
+    emit!("  Room code: {corto}");
+    emit!("  Full ID:        {}", me.raw());
+    emit!("  Give either of the two to your friend. It changes on every run.");
     emit!("==================================================================");
     emit!();
 
@@ -2081,16 +2109,16 @@ async fn run_host(
     if let Some(world) = manual.as_ref() {
         ui_set(
             Fase::Host,
-            format!(
-                "🟡 Puerto {} configurado (asegúrate de tener el servidor abierto)",
+            tf!(
+                "🟡 Port {} configured (make sure the server is running)",
                 world.port
             ),
         );
     } else {
         ui_set(
             Fase::Host,
-            format!(
-                "Mundo: {} — esperando jugadores",
+            tf!(
+                "World: {} — waiting for players",
                 world
                     .lock()
                     .unwrap()
@@ -2101,7 +2129,7 @@ async fn run_host(
         );
     }
 
-    emit!("[Host] Esperando jugadores...");
+    emit!("[Host] Waiting for players...");
 
     loop {
         tokio::select! {
@@ -2115,9 +2143,9 @@ async fn run_host(
                     }
                     Some(SteamEvent::Ruta { peer, vport, motivo }) => {
                         emit!(
-                            "[Host] Ruta con {}: {} (vport {})",
+                            "[Host] Route to {}: {} (vport {})",
                             encode_short_code(peer.raw()),
-                            motivo,
+                            motivo_visible(&motivo),
                             vport.map(|v| v.to_string()).unwrap_or_else(|| "—".into())
                         );
                     }
@@ -2145,30 +2173,27 @@ async fn run_host(
                     puerto_arriba = Some(arriba);
                     if arriba {
                         emit!(
-                            "[Host] Servidor activo en el puerto {puerto}: \
-                             esperando jugadores."
+                            "[Host] Server up on port {puerto}: waiting for players."
                         );
                         ui_set(
                             Fase::Host,
-                            format!("🟢 Servidor activo en puerto {puerto} — esperando jugadores"),
+                            tf!("🟢 Server up on port {puerto} — waiting for players"),
                         );
                     } else {
                         emit!(
-                            "[Host] El puerto {puerto} no responde todavía. \
-                             Abre el servidor de Minecraft en ese puerto."
+                            "[Host] Port {puerto} is not responding yet. Open the Minecraft server on that port."
                         );
                         ui_set(
                             Fase::Host,
-                            format!(
-                                "🟡 Puerto {puerto} configurado (asegúrate de tener \
-                                 el servidor abierto)"
+                            tf!(
+                                "🟡 Port {puerto} configured (make sure the server is running)"
                             ),
                         );
                     }
                 }
             }
             _ = esperar_parada(&mut stop) => {
-                emit!("\n[Host] Cerrando...");
+                emit!("\n[Host] Shutting down...");
                 break;
             }
         }
@@ -2347,8 +2372,7 @@ fn client_handle_packet(bridge: &ClientBridge, peer: SteamId, data: &[u8]) {
     if peer == bridge.me {
         if !bridge.warned_self.swap(true, Ordering::Relaxed) {
             emit!(
-                "[Cliente] AVISO: paquete de tu propio SteamID ({}); se descarta. \
-                 El código del Host no puede ser el de este proceso.",
+                "[Client] NOTICE: packet from your own SteamID ({}); dropped. The Host code cannot be this process's own.",
                 peer.raw()
             );
         }
@@ -2368,7 +2392,7 @@ fn client_handle_packet(bridge: &ClientBridge, peer: SteamId, data: &[u8]) {
             if let Ok(text) = std::str::from_utf8(payload) {
                 if !text.is_empty() {
                     if !bridge.got_info.swap(true, Ordering::Relaxed) {
-                        emit!("[Cliente] MOTD del Host: {text}");
+                        emit!("[Client] Host MOTD: {text}");
                     }
                     let _ = bridge.motd_tx.send(Some(text.to_string()));
                 }
@@ -2379,10 +2403,13 @@ fn client_handle_packet(bridge: &ClientBridge, peer: SteamId, data: &[u8]) {
             // insistir y decírselo al usuario sin rodeos.
             if !bridge.rechazado.swap(true, Ordering::Relaxed) {
                 let motivo = String::from_utf8_lossy(payload);
-                emit!("[Cliente] Acceso rechazado por el Host: {motivo}");
+                emit!(
+                    "[Client] Access denied by the Host: {}",
+                    motivo_visible(&motivo)
+                );
                 ui_set(
                     Fase::Error,
-                    "🔒 Acceso rechazado: el Host requiere un PIN válido",
+                    t!("🔒 Access denied: the Host requires a valid PIN"),
                 );
             }
         }
@@ -2413,7 +2440,7 @@ fn client_handle_packet(bridge: &ClientBridge, peer: SteamId, data: &[u8]) {
         ACTION_DISCONNECT => {
             // Al quitar el emisor, la tarea del túnel cierra el socket.
             if bridge.conns.lock().unwrap().remove(&conn_id).is_some() {
-                emit!("[Cliente] El Host cerró la conexión ConnID {conn_id}");
+                emit!("[Client] The Host closed connection ConnID {conn_id}");
             }
         }
         ACTION_CONNECT => {
@@ -2439,7 +2466,7 @@ async fn client_accept_loop(
         match listener.accept().await {
             Ok((stream, addr)) => {
                 if !is_local_peer(addr, local_ip) {
-                    emit!("[Cliente] Conexión externa rechazada: {addr}");
+                    emit!("[Client] External connection rejected: {addr}");
                     drop(stream);
                     continue;
                 }
@@ -2450,8 +2477,7 @@ async fn client_accept_loop(
                 if bridge.rechazado.load(Ordering::Relaxed) {
                     if !bridge.avisado_cierre.swap(true, Ordering::Relaxed) {
                         emit!(
-                            "[Cliente] El Host cerró la sesión: cierra CraftLink y vuelve a \
-                             entrar cuando te deje."
+                            "[Client] The Host closed the session: close CraftLink and join again when they let you back in."
                         );
                     }
                     drop(stream);
@@ -2462,14 +2488,14 @@ async fn client_accept_loop(
                 let (tx, rx) = mpsc::unbounded_channel::<TunnelMsg>();
                 bridge.conns.lock().unwrap().insert(conn_id, tx);
 
-                emit!("[Cliente] Minecraft conectó desde {addr} (ConnID {conn_id})");
+                emit!("[Client] Minecraft connected from {addr} (ConnID {conn_id})");
 
                 // El CONNECT (y sus reintentos) los gestiona el propio túnel:
                 // no se lee nada de Minecraft hasta que el Host confirma.
                 tokio::spawn(client_tunnel(conn_id, stream, rx, Arc::clone(&bridge)));
             }
             Err(e) => {
-                emit_err!("[Cliente] Error aceptando conexión local: {e}");
+                emit_err!("[Client] Error accepting local connection: {e}");
                 tokio::time::sleep(Duration::from_millis(200)).await;
             }
         }
@@ -2542,8 +2568,7 @@ async fn client_tunnel(
         if timed_out {
             bridge.enviar(conn_id, ACTION_DISCONNECT, &[]);
             emit!(
-                "[Cliente] ConnID {conn_id}: el Host no confirmó la conexión \
-                 en {} s.",
+                "[Client] ConnID {conn_id}: the Host did not confirm the connection within {} s.",
                 CONNECT_TIMEOUT.as_secs()
             );
         }
@@ -2591,7 +2616,7 @@ async fn client_tunnel(
     if notify_host {
         bridge.enviar(conn_id, ACTION_DISCONNECT, &[]);
     }
-    emit!("[Cliente] Conexión ConnID {conn_id} cerrada");
+    emit!("[Client] Connection ConnID {conn_id} closed");
 }
 
 /// Modo Invitado completo: levanta el proxy local, anuncia el mundo falso con
@@ -2609,14 +2634,14 @@ async fn run_client(
 ) -> io::Result<()> {
     emit!();
     emit!(
-        "[Cliente] Host: {} ({})",
+        "[Client] Host: {} ({})",
         encode_short_code(host.raw()),
         host.raw()
     );
-    emit!("[Cliente] Ruta: {}", modo.etiqueta());
+    emit!("[Client] Route: {}", modo.etiqueta());
     ui_set(
         Fase::Invitado,
-        format!("Conectando con el Host {}…", encode_short_code(host.raw())),
+        tf!("Connecting to the Host {}…", encode_short_code(host.raw())),
     );
 
     // Un proceso no puede ser su propio Host: Steam reinyecta los paquetes y
@@ -2627,10 +2652,10 @@ async fn run_client(
         emit!();
         emit!("==================================================================");
         emit!(
-            "  ERROR: ese código es el de este mismo proceso ({}).",
+            "  ERROR: that code belongs to this very process ({}).",
             me.raw()
         );
-        emit!("  Pega el código que muestra la ventana del Host.");
+        emit!("  Paste the code shown in the Host window.");
         emit!("==================================================================");
         return Ok(());
     }
@@ -2642,12 +2667,12 @@ async fn run_client(
     let local_ip = primary_ipv4();
     match local_ip {
         Some(ip) => emit!(
-            "[Cliente] Proxy local escuchando en 127.0.0.1:{local_port} (y {ip}:{local_port})"
+            "[Client] Local proxy listening on 127.0.0.1:{local_port} (and {ip}:{local_port})"
         ),
-        None => emit!("[Cliente] Proxy local escuchando en el puerto {local_port}"),
+        None => emit!("[Client] Local proxy listening on port {local_port}"),
     }
     // Dirección para "Conexión directa" si prefieres no usar la lista LAN.
-    emit!("[Cliente] Dirección local: 127.0.0.1:{local_port}");
+    emit!("[Client] Local address: 127.0.0.1:{local_port}");
     ui_puerto_local(local_port);
 
     // Abrir las conexiones de Steam cuanto antes: el HELLO que va justo debajo
@@ -2656,19 +2681,19 @@ async fn run_client(
 
     // Anuncio falso en la lista de Multijugador de Minecraft. Hasta que el
     // Host conteste a ACTION_HELLO usamos un nombre genérico.
-    let (motd_tx, motd_rx) = watch::channel(Some("Mundo del Host".to_string()));
+    let (motd_tx, motd_rx) = watch::channel(Some(t!("Host's world").to_string()));
     spawn_lan_announcer(local_port, motd_rx);
-    emit!("[Cliente] Anunciando el mundo en 224.0.2.60:4445 (aparecerá en Multijugador)");
-    emit!("[Cliente] Entra al mundo desde la lista de Minecraft.");
+    emit!("[Client] Advertising the world on 224.0.2.60:4445 (it will show in Multiplayer)");
+    emit!("[Client] Join the world from the Minecraft list.");
     emit!();
     ui_set(
         Fase::Invitado,
-        "Entra al mundo desde Multijugador en Minecraft",
+        t!("Join the world from Multiplayer in Minecraft"),
     );
 
     let pin = pin.trim().to_string();
     if !pin.is_empty() {
-        emit!("[Cliente] Sala con PIN: se enviará al Host al saludar.");
+        emit!("[Client] Room with PIN: it will be sent to the Host in the greeting.");
     }
     let bridge = Arc::new(ClientBridge::new(host, cmd_tx.clone(), me, motd_tx, pin));
     tokio::spawn(client_accept_loop(Arc::clone(&bridge), listener, local_ip));
@@ -2690,8 +2715,7 @@ async fn run_client(
             if !bridge.got_info.load(Ordering::Relaxed) && !bridge.rechazado.load(Ordering::Relaxed)
             {
                 emit!(
-                    "[Cliente] El Host no contestó al saludo. Comprueba que la \
-                     ventana del Host siga abierta y que el código sea el suyo."
+                    "[Client] The Host did not answer the greeting. Check that the Host window is still open and that the code is theirs."
                 );
             }
         });
@@ -2718,12 +2742,12 @@ async fn run_client(
                     Some(SteamEvent::Ruta { peer, vport, motivo }) => {
                         if peer == host {
                             let como = match vport {
-                                Some(0) => "🟢 directa".to_string(),
-                                Some(1) => "🔵 relay SDR".to_string(),
+                                Some(0) => t!("🟢 direct").to_string(),
+                                Some(1) => t!("🔵 SDR relay").to_string(),
                                 Some(otro) => format!("vport {otro}"),
-                                None => "sin conexión".to_string(),
+                                None => t!("no connection").to_string(),
                             };
-                            emit!("[Cliente] Ruta: {como} — {motivo}");
+                            emit!("[Client] Route: {como} — {}", motivo_visible(&motivo));
                             // Si el Host echó al invitado, insistir con HELLO o
                             // con túneles nuevos sólo daría la lata: se marca
                             // igual que un PIN rechazado.
@@ -2735,11 +2759,11 @@ async fn run_client(
                             ui_set(
                                 Fase::Invitado,
                                 if echado {
-                                    motivo.clone()
+                                    motivo_visible(&motivo)
                                 } else if vport.is_some() {
-                                    "Conectado al Host por Steam".to_string()
+                                    t!("Connected to the Host through Steam").to_string()
                                 } else {
-                                    "Sin conexión con el Host".to_string()
+                                    t!("No connection to the Host").to_string()
                                 },
                             );
                             // El HELLO del principio pudo salir antes de que la
@@ -2758,11 +2782,11 @@ async fn run_client(
             orden = siguiente_orden(ordenes) => {
                 match orden {
                     CmdGui::FijarModo(nuevo) => {
-                        emit!("[Cliente] Cambiando la ruta a: {}", nuevo.etiqueta());
+                        emit!("[Client] Switching the route to: {}", nuevo.etiqueta());
                         let _ = cmd_tx.send(SteamCmd::FijarModo(nuevo));
                     }
                     CmdGui::Recalibrar => {
-                        emit!("[Cliente] Volviendo a medir la ruta…");
+                        emit!("[Client] Measuring the route again…");
                         let _ = cmd_tx.send(SteamCmd::Recalibrar);
                     }
                     // La moderación no aplica al invitado: se descarta para no
@@ -2772,7 +2796,7 @@ async fn run_client(
             }
             _ = reloj_metricas.tick() => bridge.muestrear(),
             _ = esperar_parada(&mut stop) => {
-                emit!("\n[Cliente] Desconectando...");
+                emit!("\n[Client] Disconnecting...");
                 break;
             }
         }
@@ -2798,7 +2822,7 @@ async fn wait_for_lan_world(
     let wait = async {
         loop {
             if lan_rx.changed().await.is_err() {
-                return Err(io::Error::other("el listener LAN se detuvo"));
+                return Err(io::Error::other(t!("the LAN listener stopped")));
             }
             if let Some(world) = lan_rx.borrow().clone() {
                 return Ok(world);
@@ -2808,9 +2832,9 @@ async fn wait_for_lan_world(
 
     match tokio::time::timeout(Duration::from_secs(600), wait).await {
         Ok(result) => result,
-        Err(_) => Err(io::Error::other(
-            "no se detectó ningún mundo LAN en 10 minutos",
-        )),
+        Err(_) => Err(io::Error::other(t!(
+            "no LAN world was detected in 10 minutes"
+        ))),
     }
 }
 
@@ -2823,16 +2847,16 @@ async fn wait_for_logon(evt_rx: &mut mpsc::UnboundedReceiver<SteamEvent>) -> io:
                 Some(SteamEvent::LogonFailed(e)) => return Err(io::Error::other(e)),
                 Some(SteamEvent::Log(msg)) => emit!("[Steam] {msg}"),
                 Some(_) => {}
-                None => return Err(io::Error::other("el hilo de Steam se detuvo")),
+                None => return Err(io::Error::other(t!("the Steam thread stopped"))),
             }
         }
     };
 
     match tokio::time::timeout(Duration::from_secs(60), wait).await {
         Ok(result) => result,
-        Err(_) => Err(io::Error::other(
-            "Steam no completó el logon anónimo en 60 s (¿red bloqueada?)",
-        )),
+        Err(_) => Err(io::Error::other(t!(
+            "Steam did not complete the anonymous logon within 60 s (blocked network?)"
+        ))),
     }
 }
 
@@ -2851,16 +2875,16 @@ async fn prompt_line(prompt: &str) -> io::Result<String> {
         Ok::<String, io::Error>(line.trim().to_string())
     })
     .await
-    .map_err(|e| io::Error::other(format!("lectura de consola cancelada: {e}")))??;
+    .map_err(|e| io::Error::other(tf!("console read cancelled: {e}")))??;
 
     Ok(line)
 }
 
 fn print_banner() {
     emit!("==================================================");
-    emit!("  CraftLink  ·  Minecraft LAN sobre Steam P2P");
-    emit!("  AppID {} · sin TUN/TAP · proxy local", APP_ID);
-    emit!("  GameServer anónimo: sin Steam abierto ni cuenta.");
+    emit!("  CraftLink  ·  Minecraft LAN over Steam P2P");
+    emit!("  AppID {} · no TUN/TAP · local proxy", APP_ID);
+    emit!("  Anonymous GameServer: no Steam running and no account.");
     emit!("==================================================");
 }
 
@@ -2943,7 +2967,10 @@ fn preparar_datos_portables() {
     let dir = std::path::PathBuf::from(dir);
     if std::fs::create_dir_all(&dir).is_ok() {
         if let Err(e) = std::env::set_current_dir(&dir) {
-            eprintln!("No se pudo usar la carpeta de datos {}: {e}", dir.display());
+            eprintln!(
+                "{}",
+                tf!("Could not use the data folder {}: {e}", dir.display())
+            );
         }
     }
 }
@@ -3020,7 +3047,7 @@ fn relanzar_con_librerias() {
         Ok(estado) => std::process::exit(estado.code().unwrap_or(1)),
         // Si no se pudo relanzar se sigue igual: es peor abortar que intentarlo
         // sin las librerías del cliente.
-        Err(e) => emit_err!("[Steam] No se pudo recargar con LD_LIBRARY_PATH: {e}"),
+        Err(e) => emit_err!("[Steam] Could not relaunch with LD_LIBRARY_PATH: {e}"),
     }
 }
 
@@ -3074,41 +3101,65 @@ fn start_stdin_orders(tx: mpsc::UnboundedSender<CmdGui>) {
             let resto = partes.next().unwrap_or("").trim().to_string();
 
             let cmd = match orden.as_str() {
-                "expulsar" | "bloquear" => match decode_connection_code(&resto) {
-                    Ok(id) => {
-                        if orden == "expulsar" {
-                            CmdGui::Expulsar(id)
-                        } else {
-                            CmdGui::Bloquear(id)
+                "expulsar" | "bloquear" | "kick" | "block" => {
+                    match decode_connection_code(&resto) {
+                        Ok(id) => {
+                            if matches!(orden.as_str(), "expulsar" | "kick") {
+                                CmdGui::Expulsar(id)
+                            } else {
+                                CmdGui::Bloquear(id)
+                            }
+                        }
+                        Err(e) => {
+                            emit_err!("[Console] Invalid code: {e}");
+                            continue;
                         }
                     }
-                    Err(e) => {
-                        emit_err!("[Consola] Código no válido: {e}");
-                        continue;
-                    }
-                },
-                "desbloquear" => CmdGui::DesbloquearTodos,
+                }
+                "desbloquear" | "unblock" => CmdGui::DesbloquearTodos,
                 "pin" => CmdGui::FijarPin(resto),
-                "modo" => match resto.as_str() {
+                "modo" | "mode" => match resto.as_str() {
                     "1" | "" => CmdGui::FijarModo(ModoRuta::Inteligente),
                     "2" => CmdGui::FijarModo(ModoRuta::Automatico),
                     "3" => CmdGui::FijarModo(ModoRuta::SoloDirecto),
                     "4" => CmdGui::FijarModo(ModoRuta::ForzarRelay),
                     otro => {
-                        emit_err!("[Consola] Modo «{otro}»: usa 1, 2, 3 o 4.");
+                        emit_err!("[Console] Mode \"{otro}\": use 1, 2, 3 or 4.");
                         continue;
                     }
                 },
-                "recalibrar" => CmdGui::Recalibrar,
+                "recalibrar" | "recalibrate" => CmdGui::Recalibrar,
+                "idioma" | "lang" | "language" | "lengua" => {
+                    if resto.is_empty() {
+                        emit!(
+                            "[Console] Current language: {} ({}). Available: {}.",
+                            crate::i18n::actual().nombre,
+                            crate::i18n::actual().codigo,
+                            lista_idiomas()
+                        );
+                    } else if crate::i18n::fijar(&resto) {
+                        crate::i18n::guardar_preferencia(crate::i18n::actual().codigo);
+                        emit!(
+                            "[Console] Language changed to {}.",
+                            crate::i18n::actual().nombre
+                        );
+                    } else {
+                        emit_err!(
+                            "[Console] Unknown language: \"{}\". Available: {}.",
+                            resto,
+                            lista_idiomas()
+                        );
+                    }
+                    continue;
+                }
                 "ayuda" | "help" => {
                     emit!(
-                        "[Consola] expulsar <código> · bloquear <código> · desbloquear · \
-                         pin <texto> · modo <1-4> · recalibrar"
+                        "[Console] kick <code> · block <code> · unblock · pin <text> · mode <1-4> · recalibrate · language <code>"
                     );
                     continue;
                 }
                 _ => {
-                    emit_err!("[Consola] Orden desconocida: «{linea}» (escribe `ayuda`).");
+                    emit_err!("[Console] Unknown command: \"{linea}\" (type `help`).");
                     continue;
                 }
             };
@@ -3133,16 +3184,16 @@ async fn iniciar_steam() -> io::Result<(
     write_steam_appid_file();
     if !CLIENTE_STEAM_LISTO.load(Ordering::Relaxed) {
         emit!();
-        emit!("AVISO: no pude instalar el cliente Steam embebido.");
-        emit!("  CraftLink puede funcionar sin Steam abierto, pero necesita");
-        emit!("  {} junto al ejecutable.", CLIENTE_STEAM.join(", "));
-        emit!("  Se copian de Steam si está instalado o se descargan del CDN");
-        emit!("  de Valve. Comprueba la conexión a Internet y que `curl`");
-        emit!("  funcione.");
+        emit!("NOTICE: could not install the embedded Steam client.");
+        emit!("  CraftLink can work without Steam running, but it needs");
+        emit!("  {} next to the executable.", CLIENTE_STEAM.join(", "));
+        emit!("  They are copied from Steam if installed, or downloaded from the");
+        emit!("  Valve CDN. Check your Internet connection and make sure `curl`");
+        emit!("  works.");
         emit!();
     }
     let query_port = free_udp_port()
-        .map_err(|e| io::Error::other(format!("no se pudo reservar un puerto UDP local: {e}")))?;
+        .map_err(|e| io::Error::other(tf!("could not reserve a local UDP port: {e}")))?;
     let (server, client) = Server::init(
         Ipv4Addr::UNSPECIFIED,
         27015,
@@ -3151,8 +3202,8 @@ async fn iniciar_steam() -> io::Result<(
         "craftlink-1",
     )
     .map_err(|e| {
-        io::Error::other(format!(
-            "no se pudo iniciar el GameServer anónimo (AppID {APP_ID}): {e}"
+        io::Error::other(tf!(
+            "could not start the anonymous GameServer (AppID {APP_ID}): {e}"
         ))
     })?;
 
@@ -3162,7 +3213,7 @@ async fn iniciar_steam() -> io::Result<(
     sockets::start_steam_pump(server, client, cmd_rx, evt_tx);
 
     // El SteamID sólo es válido cuando Valve ya asignó la cuenta anónima.
-    emit!("Conectando con Steam (game server anónimo)...");
+    emit!("Connecting to Steam (anonymous game server)...");
     let me = wait_for_logon(&mut evt_rx).await?;
     Ok((cmd_tx, evt_rx, me))
 }
@@ -3173,11 +3224,37 @@ fn parsear_codigo(texto: &str) -> io::Result<SteamId> {
     let raw = decode_connection_code(texto).map_err(io::Error::other)?;
     let id = SteamId::from_raw(raw);
     if id.is_invalid() || id.account_type() != AccountType::AnonGameServer {
-        return Err(io::Error::other(
-            "ese código no es de un GameServer anónimo de CraftLink",
-        ));
+        return Err(io::Error::other(t!(
+            "that code is not from a CraftLink anonymous GameServer"
+        )));
     }
     Ok(id)
+}
+
+/// Texto visible de un motivo de cierre.
+///
+/// Los dos motivos que viajan por la red (`TEXTO_EXPULSADO` y `TEXTO_BLOQUEADO`)
+/// son parte del protocolo y se comparan tal cual, así que se guardan siempre en
+/// español y sólo se traducen al mostrarlos.
+fn motivo_visible(motivo: &str) -> String {
+    if motivo == sockets::TEXTO_EXPULSADO {
+        t!("You were kicked from the room").to_string()
+    } else if motivo == sockets::TEXTO_BLOQUEADO {
+        t!("The Host blocked you").to_string()
+    } else if motivo == MSG_PIN {
+        t!("Wrong or missing PIN").to_string()
+    } else {
+        motivo.to_string()
+    }
+}
+
+/// Idiomas disponibles para la ayuda de la consola: `es (Español), en (English)`.
+fn lista_idiomas() -> String {
+    crate::i18n::IDIOMAS
+        .iter()
+        .map(|idioma| format!("{} ({})", idioma.codigo, idioma.nombre))
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 /// Modo consola clásico. Sólo se entra con `--cli` desde una terminal.
@@ -3195,7 +3272,7 @@ async fn run_cli() -> Result<(), Box<dyn std::error::Error>> {
                 let _ = stop_tx.send(true);
             }
             Err(e) => {
-                emit_err!("No se pudo escuchar Ctrl+C: {e}");
+                emit_err!("Could not listen for Ctrl+C: {e}");
                 // Mantener vivo el emisor: si se cae, el bucle creería que
                 // alguien pidió parada y se cerraría solo.
                 std::future::pending::<()>().await;
@@ -3204,9 +3281,9 @@ async fn run_cli() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     // --- Menú ---------------------------------------------------------------
-    emit!("Selecciona modo:");
-    emit!("  [1] Ser Host (Crear Sala)");
-    emit!("  [2] Unirse a Sala (Pegar código del Host)");
+    emit!("Select a mode:");
+    emit!("  [1] Be Host (Create Room)");
+    emit!("  [2] Join Room (Paste Host code)");
     let choice = prompt_line("> ").await?;
 
     // La consola no tiene ventana: se le da un canal de órdenes alimentado por
@@ -3216,13 +3293,13 @@ async fn run_cli() -> Result<(), Box<dyn std::error::Error>> {
 
     match choice.as_str() {
         "1" => {
-            let pin = prompt_line("PIN de sala (opcional, Enter = sin PIN): ").await?;
-            emit!("De dónde sale el mundo:");
-            emit!("  [1] Detectar «Abrir en LAN» (automático)");
-            emit!("  [2] Servidor dedicado / puerto manual");
+            let pin = prompt_line(t!("Room PIN (optional, Enter = no PIN): ")).await?;
+            emit!("Where the world comes from:");
+            emit!("  [1] Detect \"Open to LAN\" (automatic)");
+            emit!("  [2] Dedicated server / manual port");
             let origen = match prompt_line("> ").await?.as_str() {
                 "2" => {
-                    let texto = prompt_line("Puerto TCP local (Enter = 25565): ").await?;
+                    let texto = prompt_line(t!("Local TCP port (Enter = 25565): ")).await?;
                     let puerto = if texto.trim().is_empty() {
                         25565
                     } else {
@@ -3231,10 +3308,9 @@ async fn run_cli() -> Result<(), Box<dyn std::error::Error>> {
                             Err(e) => return Err(io::Error::other(e).into()),
                         }
                     };
-                    let texto =
-                        prompt_line("Nombre del servidor (Enter = Servidor CraftLink): ").await?;
+                    let texto = prompt_line(t!("Server name (Enter = CraftLink Server): ")).await?;
                     let motd = if texto.trim().is_empty() {
-                        "Servidor CraftLink".to_string()
+                        t!("CraftLink Server").to_string()
                     } else {
                         texto
                     };
@@ -3242,15 +3318,15 @@ async fn run_cli() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 _ => OrigenMundo::Lan,
             };
-            emit!("[Consola] Con la sala abierta puedes escribir `ayuda` para ver las órdenes.");
+            emit!("[Console] With the room open you can type `ayuda` (or `help`) to see the commands.");
             start_stdin_orders(ordenes_tx.clone());
             run_host(cmd_tx, evt_rx, me, stop_rx, &mut ordenes, pin, origen).await?
         }
         "2" => {
-            let raw = prompt_line("Pega el código del Host (CL-… o el ID): ").await?;
+            let raw = prompt_line(t!("Paste the Host code (CL-… or the ID): ")).await?;
             let host = parsear_codigo(&raw)?;
-            let pin = prompt_line("PIN (opcional, Enter = sin PIN): ").await?;
-            emit!("Ruta de conexión:");
+            let pin = prompt_line(t!("PIN (optional, Enter = no PIN): ")).await?;
+            emit!("Connection route:");
             for (i, modo) in ModoRuta::TODOS.iter().enumerate() {
                 emit!("  [{}] {}", i + 1, modo.etiqueta());
             }
@@ -3264,9 +3340,7 @@ async fn run_cli() -> Result<(), Box<dyn std::error::Error>> {
             run_client(cmd_tx, evt_rx, host, me, stop_rx, &mut ordenes, pin, modo).await?;
         }
         other => {
-            return Err(
-                io::Error::other(format!("opción no válida: \"{other}\" (usa 1 o 2)")).into(),
-            );
+            return Err(io::Error::other(tf!("invalid option: \"{other}\" (use 1 or 2)")).into());
         }
     }
 
@@ -3277,12 +3351,12 @@ async fn run_cli() -> Result<(), Box<dyn std::error::Error>> {
 async fn run_gui(
     mut ordenes: mpsc::UnboundedReceiver<CmdGui>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    emit!("CraftLink · Minecraft LAN sobre Steam P2P");
+    emit!("CraftLink · Minecraft LAN over Steam P2P");
 
     let (cmd_tx, evt_rx, me) = match iniciar_steam().await {
         Ok(partes) => partes,
         Err(e) => {
-            ui_set(Fase::Error, format!("No se pudo conectar con Steam: {e}"));
+            ui_set(Fase::Error, tf!("Could not connect to Steam: {e}"));
             emit_err!("{e}");
             return Ok(());
         }
@@ -3290,7 +3364,7 @@ async fn run_gui(
     emit!("Steam: AnonGameServer {}", me.raw());
     ui_set(
         Fase::Listo,
-        format!("Listo · código {}", encode_short_code(me.raw())),
+        tf!("Ready · code {}", encode_short_code(me.raw())),
     );
 
     // El emisor debe seguir vivo: si se suelta, `esperar_parada` interpreta el
@@ -3302,13 +3376,13 @@ async fn run_gui(
     // la casilla antes de empezar cerraría la ventana.
     let resultado: Result<(), Box<dyn std::error::Error>> = match ordenes.recv().await {
         Some(CmdGui::SerHost { pin, origen }) => {
-            emit!("[Ventana] Modo Host");
+            emit!("[Window] Host mode");
             run_host(cmd_tx, evt_rx, me, stop_rx, &mut ordenes, pin, origen)
                 .await
                 .map_err(Into::into)
         }
         Some(CmdGui::Unirse { codigo, pin, modo }) => {
-            emit!("[Ventana] Unirse a {codigo}");
+            emit!("[Window] Joining {codigo}");
             match parsear_codigo(&codigo) {
                 Ok(host) => run_client(cmd_tx, evt_rx, host, me, stop_rx, &mut ordenes, pin, modo)
                     .await
@@ -3324,7 +3398,7 @@ async fn run_gui(
     match &resultado {
         Ok(()) => ui_set(
             Fase::Terminado,
-            "Sesión terminada. Ya puedes cerrar la ventana.",
+            t!("Session ended. You can close the window now."),
         ),
         Err(e) => {
             ui_set(Fase::Error, e.to_string());
@@ -3339,6 +3413,7 @@ fn main() {
     // escribe en la carpeta actual: `AppRun` deja aquí un directorio propio del
     // usuario y el programa trabaja desde él.
     preparar_datos_portables();
+    i18n::iniciar();
 
     // Si venimos de un relanzamiento, lo que ya se contó antes de relanzar
     // (copiar o descargar el cliente de Steam) va primero al registro.
@@ -3366,20 +3441,19 @@ fn main() {
         let runtime = match tokio::runtime::Runtime::new() {
             Ok(rt) => rt,
             Err(e) => {
-                eprintln!("No se pudo crear el runtime asíncrono: {e}");
+                eprintln!("{}", tf!("Could not create the async runtime: {e}"));
                 std::process::exit(1);
             }
         };
         match runtime.block_on(run_cli()) {
             Ok(()) => {
-                emit!("CraftLink finalizado.");
+                emit!("CraftLink finished.");
                 std::process::exit(0);
             }
             Err(e) => {
                 emit_err!("\n[Error] {e}");
                 emit_err!(
-                    "Sugerencia: verifica tu conexión a Internet y que \
-                     steam_appid.txt (480) y steam_api64.dll estén junto al .exe."
+                    "Suggestion: check your Internet connection and that steam_appid.txt (480) and steam_api64.dll are next to the .exe."
                 );
                 std::process::exit(1);
             }
@@ -3393,8 +3467,11 @@ fn main() {
 
     #[cfg(not(any(windows, unix)))]
     {
-        eprintln!("El modo ventana sólo está disponible en Windows y Linux.");
-        eprintln!("Usa `craftlink --cli` para el modo consola.");
+        eprintln!(
+            "{}",
+            t!("Window mode is only available on Windows and Linux.")
+        );
+        eprintln!("{}", t!("Use `craftlink --cli` for console mode."));
         std::process::exit(1);
     }
 }
@@ -3427,6 +3504,7 @@ mod gui {
         iniciar_estado_ui, salida_error, validar_puerto, CmdGui, Fase, FilaPeer, ModoRuta,
         OrigenMundo, ESTADO_UI, SALIDA_VENTANA,
     };
+    use crate::{t, tf};
     use eframe::egui;
     use egui::{Color32, FontFamily, FontId, RichText, Stroke};
     #[cfg(windows)]
@@ -3704,7 +3782,7 @@ mod gui {
                 origen_manual: false,
                 pestana: Pestana::Host,
                 puerto_manual: "25565".to_string(),
-                motd_manual: "Servidor CraftLink".to_string(),
+                motd_manual: t!("CraftLink Server").to_string(),
                 modo_aplicado: ModoRuta::default(),
                 cambio_ruta: None,
                 aviso: None,
@@ -3745,7 +3823,7 @@ mod gui {
                 let puerto = match validar_puerto(&self.puerto_manual) {
                     Ok(puerto) => puerto,
                     Err(e) => {
-                        self.avisar(format!("Puerto no válido: {e}"));
+                        self.avisar(tf!("Invalid port: {e}"));
                         return;
                     }
                 };
@@ -3753,7 +3831,7 @@ mod gui {
                 OrigenMundo::Manual {
                     puerto,
                     motd: if motd.is_empty() {
-                        "Servidor CraftLink".to_string()
+                        t!("CraftLink Server").to_string()
                     } else {
                         motd.to_string()
                     },
@@ -3768,12 +3846,12 @@ mod gui {
                 Ok(()) => {
                     self.pin_aplicado = pin;
                     self.avisar(if self.origen_manual {
-                        "Esperando jugadores en el puerto manual…"
+                        t!("Waiting for players on the manual port…")
                     } else {
-                        "Esperando a que abras el mundo en Minecraft…"
+                        t!("Waiting for you to open the world in Minecraft…")
                     });
                 }
-                Err(_) => self.avisar("La sesión anterior sigue abierta"),
+                Err(_) => self.avisar(t!("The previous session is still open")),
             }
         }
 
@@ -3781,7 +3859,7 @@ mod gui {
         fn conectar(&mut self) -> bool {
             let codigo = self.entrada.trim().to_string();
             if codigo.is_empty() {
-                self.avisar("Pega primero el código del Host");
+                self.avisar(t!("Paste the Host code first"));
                 return false;
             }
             let orden = CmdGui::Unirse {
@@ -3794,11 +3872,11 @@ mod gui {
                     // La ruta elegida viaja en la propia orden: no hace falta
                     // mandarla otra vez al núcleo en el primer repintado.
                     self.modo_aplicado = self.modo;
-                    self.avisar("Conectando con el Host…");
+                    self.avisar(t!("Connecting to the Host…"));
                     true
                 }
                 Err(_) => {
-                    self.avisar("La sesión anterior sigue abierta");
+                    self.avisar(t!("The previous session is still open"));
                     false
                 }
             }
@@ -3809,7 +3887,7 @@ mod gui {
             let texto = match arboard::Clipboard::new().and_then(|mut c| c.get_text()) {
                 Ok(texto) => texto,
                 Err(_) => {
-                    self.avisar("No pude leer el portapapeles; pega con Ctrl+V");
+                    self.avisar(t!("Could not read the clipboard; paste with Ctrl+V"));
                     return;
                 }
             };
@@ -3830,7 +3908,7 @@ mod gui {
                         .map(str::to_string)
                 });
             let Some(candidato) = candidato else {
-                self.avisar("El portapapeles no trae un código de sala");
+                self.avisar(t!("The clipboard does not contain a room code"));
                 return;
             };
             self.entrada = candidato;
@@ -4223,7 +4301,7 @@ mod gui {
     fn tarjeta_consejo(ui: &mut egui::Ui, p: &Paleta) {
         tarjeta(ui, p, |ui| {
             ui.label(
-                RichText::new("Cómo funciona")
+                RichText::new(t!("How it works"))
                     .font(fuerte(14.0))
                     .color(p.texto),
             );
@@ -4231,10 +4309,13 @@ mod gui {
             for (numero, texto) in [
                 (
                     "1",
-                    "Abre tu mundo con «Abrir en LAN», o pide el código al Host.",
+                    t!("Open your world with \"Open to LAN\", or ask the Host for the code."),
                 ),
-                ("2", "Pásale el código CL-XXXX-XXXX-XXXX por donde quieras."),
-                ("3", "Entra desde Minecraft → Multijugador → «Mundos LAN»."),
+                ("2", t!("Send the CL-XXXX-XXXX-XXXX code however you like.")),
+                (
+                    "3",
+                    t!("Join from Minecraft → Multiplayer → \"LAN Worlds\"."),
+                ),
             ] {
                 ui.horizontal(|ui| {
                     let (badge, _) =
@@ -4313,7 +4394,7 @@ mod gui {
                     ),
                     None => (
                         Fase::Iniciando,
-                        String::from("Arrancando…"),
+                        t!("Starting…").to_string(),
                         None,
                         None,
                         Vec::new(),
@@ -4378,7 +4459,7 @@ mod gui {
                                 );
                                 ui.add_space(2.0);
                                 ui.label(
-                                    RichText::new("Minecraft LAN a través de Steam · sin TUN/TAP")
+                                    RichText::new(t!("Minecraft LAN through Steam · no TUN/TAP"))
                                         .size(12.5)
                                         .color(p.tenue),
                                 );
@@ -4394,14 +4475,33 @@ mod gui {
                                 if boton_secundario(
                                     ui,
                                     if self.oscuro {
-                                        "Modo claro"
+                                        t!("Light mode")
                                     } else {
-                                        "Modo oscuro"
+                                        t!("Dark mode")
                                     },
                                 ) {
                                     self.oscuro = !self.oscuro;
                                     ui.ctx().request_repaint();
                                 }
+                                ui.add_space(4.0);
+                                // Selector de idioma: se dibuja a partir de la
+                                // lista de idiomas, así que uno nuevo aparece
+                                // aquí sin tocar esta parte.
+                                let idioma = crate::i18n::actual();
+                                ui.menu_button(format!("🌐 {}", idioma.nombre), |ui| {
+                                    for (i, opcion) in crate::i18n::IDIOMAS.iter().enumerate() {
+                                        let elegido = i == crate::i18n::indice();
+                                        if ui.selectable_label(elegido, opcion.nombre).clicked()
+                                            && !elegido
+                                        {
+                                            crate::i18n::fijar_indice(i);
+                                            crate::i18n::guardar_preferencia(opcion.codigo);
+                                            ui.close();
+                                        }
+                                    }
+                                })
+                                .response
+                                .on_hover_text(t!("Language"));
                             });
                         });
 
@@ -4498,19 +4598,19 @@ mod gui {
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new("Registro").font(fuerte(14.0)).color(p.texto));
+                        ui.label(RichText::new(t!("Log")).font(fuerte(14.0)).color(p.texto));
                         ui.label(
-                            RichText::new("· arrastra el borde superior para ampliarlo")
+                            RichText::new(t!("· drag the top edge to enlarge it"))
                                 .size(10.5)
                                 .color(p.tenue),
                         );
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if boton_secundario(ui, "Limpiar") {
+                            if boton_secundario(ui, t!("Clear")) {
                                 self.registro.clear();
                             }
-                            if boton_secundario(ui, "Copiar registro") {
+                            if boton_secundario(ui, t!("Copy log")) {
                                 ui.ctx().copy_text(self.registro.join("\r\n"));
-                                self.avisar("Registro copiado");
+                                self.avisar(t!("Log copied"));
                             }
                         });
                     });
@@ -4528,7 +4628,7 @@ mod gui {
 
                             if self.registro.is_empty() {
                                 ui.label(
-                                    RichText::new("Aún no hay actividad.")
+                                    RichText::new(t!("No activity yet."))
                                         .size(12.0)
                                         .italics()
                                         .color(p.tenue),
@@ -4590,7 +4690,7 @@ mod gui {
                         ui,
                         p,
                         self.pestana == Pestana::Host,
-                        "🏠 Abrir mi mundo",
+                        t!("🏠 Open my world"),
                         ancho,
                     ) {
                         nueva = Pestana::Host;
@@ -4599,7 +4699,7 @@ mod gui {
                         ui,
                         p,
                         self.pestana == Pestana::Invitado,
-                        "🎮 Unirme a un mundo",
+                        t!("🎮 Join a world"),
                         ancho,
                     ) {
                         nueva = Pestana::Invitado;
@@ -4620,7 +4720,7 @@ mod gui {
         fn form_host(&mut self, ui: &mut egui::Ui, p: &Paleta, v: &Vista) {
             let listo = v.fase == Fase::Listo;
 
-            ui.label(RichText::new("Origen del mundo").size(11.5).color(p.tenue));
+            ui.label(RichText::new(t!("World source")).size(11.5).color(p.tenue));
             ui.add_space(6.0);
 
             let hueco = 8.0;
@@ -4628,28 +4728,27 @@ mod gui {
             let antes = self.origen_manual;
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = hueco;
-                if chip(ui, p, !self.origen_manual, "📡 Abrir en LAN", ancho) {
+                if chip(ui, p, !self.origen_manual, t!("📡 Open to LAN"), ancho) {
                     self.origen_manual = false;
                 }
-                if chip(ui, p, self.origen_manual, "🖥️ Puerto fijo", ancho) {
+                if chip(ui, p, self.origen_manual, t!("🖥️ Fixed port"), ancho) {
                     self.origen_manual = true;
                 }
             });
             if antes != self.origen_manual {
                 self.avisar(if self.origen_manual {
-                    "Servidor manual: indica el puerto del mundo"
+                    t!("Manual server: enter the world port")
                 } else {
-                    "Se detectará el mundo de «Abrir en LAN»"
+                    t!("The world from \"Open to LAN\" will be detected")
                 });
             }
 
             ui.add_space(6.0);
             ui.label(
                 RichText::new(if self.origen_manual {
-                    "CraftLink se conecta a 127.0.0.1:<puerto> sin esperar el anuncio de \
-                     Minecraft."
+                    t!("CraftLink connects to 127.0.0.1:<port> without waiting for Minecraft's announcement.")
                 } else {
-                    "En Minecraft: Esc → «Abrir en LAN». CraftLink detecta el mundo y el puerto."
+                    t!("In Minecraft: Esc → \"Open to LAN\". CraftLink detects the world and port.")
                 })
                 .size(11.0)
                 .color(p.tenue),
@@ -4658,7 +4757,7 @@ mod gui {
             if self.origen_manual {
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Puerto").size(11.5).color(p.tenue));
+                    ui.label(RichText::new(t!("Port")).size(11.5).color(p.tenue));
                     ui.add(
                         egui::TextEdit::singleline(&mut self.puerto_manual)
                             .hint_text("25565")
@@ -4671,7 +4770,7 @@ mod gui {
                     ui.label(RichText::new("MOTD").size(11.5).color(p.tenue));
                     ui.add(
                         egui::TextEdit::singleline(&mut self.motd_manual)
-                            .hint_text("Servidor CraftLink")
+                            .hint_text(t!("CraftLink Server"))
                             .desired_width((ui.available_width() - 4.0).max(110.0))
                             .char_limit(60)
                             .margin(egui::Margin::symmetric(8, 6)),
@@ -4685,10 +4784,10 @@ mod gui {
 
             ui.add_space(12.0);
             ui.horizontal(|ui| {
-                self.boton_principal(ui, p, "Ser Host", listo, |v| v.ser_host());
+                self.boton_principal(ui, p, t!("Be Host"), listo, |v| v.ser_host());
                 ui.add(
                     egui::TextEdit::singleline(&mut self.pin_host)
-                        .hint_text("PIN de sala (opcional)")
+                        .hint_text(t!("Room PIN (optional)"))
                         .desired_width((ui.available_width() - 4.0).max(120.0))
                         .char_limit(16)
                         .margin(egui::Margin::symmetric(10, 9)),
@@ -4702,7 +4801,7 @@ mod gui {
         fn form_invitado(&mut self, ui: &mut egui::Ui, p: &Paleta, v: &Vista) {
             let listo = v.fase == Fase::Listo;
 
-            ui.label(RichText::new("Código del Host").size(11.5).color(p.tenue));
+            ui.label(RichText::new(t!("Host code")).size(11.5).color(p.tenue));
             ui.add_space(6.0);
 
             let ancho_pin = 116.0;
@@ -4719,7 +4818,7 @@ mod gui {
                 enter = campo.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                 ui.add(
                     egui::TextEdit::singleline(&mut self.pin_guest)
-                        .hint_text("PIN (opcional)")
+                        .hint_text(t!("PIN (optional)"))
                         .desired_width(ancho_pin)
                         .char_limit(16)
                         .margin(egui::Margin::symmetric(10, 9)),
@@ -4729,10 +4828,10 @@ mod gui {
             ui.add_space(12.0);
             let puede = listo && !self.entrada.trim().is_empty();
             ui.horizontal(|ui| {
-                self.boton_principal(ui, p, "Conectar", puede, |v| {
+                self.boton_principal(ui, p, t!("Connect"), puede, |v| {
                     v.conectar();
                 });
-                if listo && boton_secundario(ui, "Pegar y conectar") {
+                if listo && boton_secundario(ui, t!("Paste and connect")) {
                     self.pegar_y_conectar();
                 }
             });
@@ -4742,9 +4841,9 @@ mod gui {
 
             ui.add_space(10.0);
             ui.label(
-                RichText::new(
-                    "El mundo aparecerá solo en Minecraft → Multijugador → «Mundos LAN».",
-                )
+                RichText::new(t!(
+                    "The world will appear in Minecraft → Multiplayer → \"LAN Worlds\"."
+                ))
                 .size(11.0)
                 .color(p.tenue),
             );
@@ -4753,7 +4852,7 @@ mod gui {
         /// Caja con el código corto y el ID largo del Host.
         fn caja_codigo(&mut self, ui: &mut egui::Ui, p: &Paleta, v: &Vista) {
             ui.add_space(14.0);
-            ui.label(RichText::new("Código de sala").size(11.5).color(p.tenue));
+            ui.label(RichText::new(t!("Room code")).size(11.5).color(p.tenue));
             ui.add_space(5.0);
 
             egui::Frame::default()
@@ -4774,7 +4873,7 @@ mod gui {
                                         RichText::new(corto).monospace().size(23.0).color(p.texto),
                                     );
                                     ui.label(
-                                        RichText::new(format!("ID Steam: {largo}"))
+                                        RichText::new(tf!("Steam ID: {largo}"))
                                             .size(11.0)
                                             .color(p.tenue),
                                     );
@@ -4782,9 +4881,9 @@ mod gui {
                                 ui.with_layout(
                                     egui::Layout::right_to_left(egui::Align::Center),
                                     |ui| {
-                                        if boton_secundario(ui, "Copiar") {
+                                        if boton_secundario(ui, t!("Copy")) {
                                             ui.ctx().copy_text(corto.clone());
-                                            self.avisar("Código copiado");
+                                            self.avisar(t!("Code copied"));
                                         }
                                     },
                                 );
@@ -4792,9 +4891,11 @@ mod gui {
                         }
                         _ => {
                             ui.label(
-                                RichText::new("Aparece aquí en cuanto pulses «Ser Host»")
-                                    .size(12.5)
-                                    .color(p.tenue),
+                                RichText::new(t!(
+                                    "It appears here as soon as you press \"Be Host\""
+                                ))
+                                .size(12.5)
+                                .color(p.tenue),
                             );
                         }
                     }
@@ -4809,29 +4910,29 @@ mod gui {
                 seccion(
                     ui,
                     p,
-                    "Tu sala está abierta",
-                    "Pásale el código a tu amigo y deja CraftLink abierto mientras jugáis.",
+                    t!("Your room is open"),
+                    t!("Give the code to your friend and leave CraftLink open while you play."),
                 );
 
                 let origen = if self.origen_manual {
-                    format!(
-                        "🖥️ Servidor en 127.0.0.1:{} · «{}»",
+                    tf!(
+                        "🖥️ Server at 127.0.0.1:{} · \"{}\"",
                         self.puerto_manual.trim(),
                         self.motd_manual.trim()
                     )
                 } else {
-                    "📡 Mundo detectado por «Abrir en LAN»".to_string()
+                    t!("📡 World detected through \"Open to LAN\"").to_string()
                 };
                 ui.label(RichText::new(origen).size(11.5).color(p.tenue));
 
                 self.caja_codigo(ui, p, v);
 
                 ui.add_space(14.0);
-                ui.label(RichText::new("PIN de la sala").size(11.5).color(p.tenue));
+                ui.label(RichText::new(t!("Room PIN")).size(11.5).color(p.tenue));
                 ui.add_space(4.0);
                 let campo = ui.add(
                     egui::TextEdit::singleline(&mut self.pin_host)
-                        .hint_text("Vacío: cualquiera puede entrar")
+                        .hint_text(t!("Empty: anyone can join"))
                         .desired_width(ui.available_width())
                         .char_limit(16)
                         .margin(egui::Margin::symmetric(10, 9)),
@@ -4848,8 +4949,7 @@ mod gui {
                 ui.add_space(6.0);
                 ui.label(
                     RichText::new(
-                        "Se aplica al momento: los que ya están dentro siguen, los nuevos \
-                         necesitan el PIN nuevo.",
+                        t!("Applied immediately: those already inside stay, new players need the new PIN."),
                     )
                     .size(10.5)
                     .color(p.tenue),
@@ -4863,8 +4963,8 @@ mod gui {
                 seccion(
                     ui,
                     p,
-                    "Tu enlace con el Host",
-                    "El mundo ya está en Minecraft: Multijugador → «Mundos LAN».",
+                    t!("Your link to the Host"),
+                    t!("The world is already in Minecraft: Multiplayer → \"LAN Worlds\"."),
                 );
 
                 if let Some(puerto) = v.puerto_local {
@@ -4885,15 +4985,15 @@ mod gui {
                                 ui.with_layout(
                                     egui::Layout::right_to_left(egui::Align::Center),
                                     |ui| {
-                                        if boton_secundario(ui, "Copiar") {
+                                        if boton_secundario(ui, t!("Copy")) {
                                             ui.ctx().copy_text(format!("127.0.0.1:{puerto}"));
-                                            self.avisar("Dirección copiada");
+                                            self.avisar(t!("Address copied"));
                                         }
                                     },
                                 );
                             });
                             ui.label(
-                                RichText::new("«Conexión directa» en Minecraft")
+                                RichText::new(t!("\"Direct Connection\" in Minecraft"))
                                     .size(10.5)
                                     .color(p.tenue),
                             );
@@ -4909,7 +5009,7 @@ mod gui {
                             ui.add(egui::Spinner::new().size(13.0).color(p.acento));
                             ui.add_space(5.0);
                             ui.label(
-                                RichText::new(format!("Cambiando a «{}»…", self.modo.nombre()))
+                                RichText::new(tf!("Switching to \"{}\"…", self.modo.nombre()))
                                     .size(12.5)
                                     .color(p.acento),
                             );
@@ -4929,14 +5029,14 @@ mod gui {
                         ui.add_space(5.0);
                         ui.label(RichText::new(fila.metricas()).size(11.5).color(p.log));
                         ui.label(
-                            RichText::new(format!("Tráfico total: {:.2} MB", fila.total_mb()))
+                            RichText::new(tf!("Total traffic: {:.2} MB", fila.total_mb()))
                                 .size(11.0)
                                 .color(p.tenue),
                         );
                     }
                     None => {
                         ui.label(
-                            RichText::new("Midiendo el enlace…")
+                            RichText::new(t!("Measuring the link…"))
                                 .size(12.0)
                                 .color(p.tenue),
                         );
@@ -4952,8 +5052,8 @@ mod gui {
                 seccion(
                     ui,
                     p,
-                    "Ruta de conexión",
-                    "Cómo lleva Steam los datos del invitado.",
+                    t!("Connection route"),
+                    t!("How Steam carries the guest's data."),
                 );
 
                 let conectado = v.fase == Fase::Invitado;
@@ -4982,7 +5082,7 @@ mod gui {
                 {
                     self.modo_aplicado = self.modo;
                     self.cambio_ruta = Some(Instant::now());
-                    self.avisar("Cambiando la ruta con Steam…");
+                    self.avisar(t!("Switching the route with Steam…"));
                 }
 
                 ui.add_space(3.0);
@@ -4992,10 +5092,10 @@ mod gui {
 
                 if conectado {
                     ui.add_space(10.0);
-                    if boton_secundario(ui, "Recalibrar ruta")
+                    if boton_secundario(ui, t!("Recalibrate route"))
                         && self.ordenes.send(CmdGui::Recalibrar).is_ok()
                     {
-                        self.avisar("Midiendo otra vez directa y relay…");
+                        self.avisar(t!("Measuring direct and relay again…"));
                     }
                 }
             });
@@ -5006,23 +5106,23 @@ mod gui {
             tarjeta(ui, p, |ui| {
                 ui.horizontal(|ui| {
                     ui.label(
-                        RichText::new(format!("Jugadores ({})", v.peers.len()))
+                        RichText::new(tf!("Players ({})", v.peers.len()))
                             .font(fuerte(15.5))
                             .color(p.texto),
                     );
                     if v.bloqueados > 0 {
                         ui.label(
-                            RichText::new(format!("· {} bloqueado(s)", v.bloqueados))
+                            RichText::new(tf!("· {} blocked", v.bloqueados))
                                 .size(11.5)
                                 .color(p.tenue),
                         );
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if v.bloqueados > 0
-                            && boton_secundario(ui, &format!("Desbloquear ({})", v.bloqueados))
+                            && boton_secundario(ui, &tf!("Unblock ({})", v.bloqueados))
                             && self.ordenes.send(CmdGui::DesbloquearTodos).is_ok()
                         {
-                            self.avisar("Bloqueos retirados");
+                            self.avisar(t!("Blocks cleared"));
                         }
                     });
                 });
@@ -5036,10 +5136,9 @@ mod gui {
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.label(
-                                RichText::new(
-                                    "Nadie conectado todavía. Pásale el código de sala a tu \
-                                     amigo.",
-                                )
+                                RichText::new(t!(
+                                    "Nobody connected yet. Give the room code to your friend."
+                                ))
                                 .size(11.5)
                                 .color(p.tenue),
                             );
@@ -5064,15 +5163,15 @@ mod gui {
                                 ui.with_layout(
                                     egui::Layout::right_to_left(egui::Align::Center),
                                     |ui| {
-                                        if boton_secundario(ui, "Bloquear")
+                                        if boton_secundario(ui, t!("Block"))
                                             && self.ordenes.send(CmdGui::Bloquear(fila.id)).is_ok()
                                         {
-                                            self.avisar("Jugador bloqueado");
+                                            self.avisar(t!("Player blocked"));
                                         }
-                                        if boton_secundario(ui, "Expulsar")
+                                        if boton_secundario(ui, t!("Kick"))
                                             && self.ordenes.send(CmdGui::Expulsar(fila.id)).is_ok()
                                         {
-                                            self.avisar("Jugador expulsado");
+                                            self.avisar(t!("Player kicked"));
                                         }
                                     },
                                 );
@@ -5185,13 +5284,13 @@ mod gui {
                 Ok(rt) => {
                     let _ = rt.block_on(nucleo(ordenes_rx));
                 }
-                Err(e) => emit_err!("No se pudo crear el runtime: {e}"),
+                Err(e) => emit_err!("Could not create the runtime: {e}"),
             })
-            .expect("no se pudo crear el hilo del núcleo");
+            .expect(t!("could not create the core thread"));
 
         let opciones = eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
-                .with_title("CraftLink — Minecraft LAN por Steam")
+                .with_title(t!("CraftLink — Minecraft LAN over Steam"))
                 .with_inner_size([960.0, 800.0])
                 .with_min_inner_size([700.0, 620.0])
                 .with_icon(Arc::new(icono())),
@@ -5218,7 +5317,7 @@ mod gui {
                     guard.take();
                 }
             }
-            salida_error(format!("no se pudo abrir la ventana: {e}"));
+            salida_error(tf!("could not open the window: {e}"));
         }
     }
 }

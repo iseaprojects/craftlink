@@ -1,238 +1,256 @@
 # CraftLink
 
 [![CI](https://github.com/iseaprojects/craftlink/actions/workflows/ci.yml/badge.svg)](https://github.com/iseaprojects/craftlink/actions/workflows/ci.yml)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-0.3.1-3ddc84)](CHANGELOG.md)
-[![Plataformas](https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux-4c8dff)](#descarga)
-[![Licencia](https://img.shields.io/badge/licencia-MIT-8a63ff)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.4.0-3ddc84)](CHANGELOG.md)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4c8dff)](#download)
+[![License](https://img.shields.io/badge/license-MIT-8a63ff)](LICENSE)
 
-**Juega el mundo que abres en Minecraft con «Abrir en LAN» contra alguien que está en otra casa**, usando la red P2P/Relay de Steam. Sin abrir puertos en el router, sin drivers de red virtuales (nada de TUN/TAP) y sin Hamachi, ZeroTier ni Tailscale.
+**Read this in [Spanish](README.es.md).**
 
-No hace falta cuenta de Steam ni tener Steam abierto: CraftLink arranca como *game server anónimo* (AppID 480) y Valve le da su propia identidad.
+**Play the world you open in Minecraft with “Open to LAN” against someone in another house**, over Steam's P2P/relay network. No router ports, no virtual network drivers (no TUN/TAP), no Hamachi, ZeroTier or Tailscale.
 
-![Ventana de CraftLink con el selector de ruta](docs/img/inicio.png)
+You don't need a Steam account or Steam running: CraftLink starts as an *anonymous game server* (AppID 480) and Valve hands it its own identity.
+
+![CraftLink window with the route selector](docs/img/inicio.png)
 
 ---
 
-## Índice
+## Contents
 
-- [Por qué existe](#por-qué-existe)
-- [Qué hace](#qué-hace)
-- [Descarga](#descarga)
-- [Uso en tres pasos](#uso-en-tres-pasos)
-- [Ruta de conexión](#ruta-de-conexión)
-- [PIN, expulsar y bloquear](#pin-expulsar-y-bloquear)
-- [La ventana](#la-ventana)
-- [Modo consola](#modo-consola)
-- [Cómo funciona](#cómo-funciona)
-- [Compilar y empaquetar](#compilar-y-empaquetar)
-- [Estructura del proyecto](#estructura-del-proyecto)
-- [Estado y limitaciones](#estado-y-limitaciones)
-- [Seguridad](#seguridad)
-- [Licencia](#licencia)
+- [Why it exists](#why-it-exists)
+- [What it does](#what-it-does)
+- [Download](#download)
+- [Three steps](#three-steps)
+- [Connection route](#connection-route)
+- [PIN, kick and block](#pin-kick-and-block)
+- [The window](#the-window)
+- [Console mode](#console-mode)
+- [Languages](#languages)
+- [How it works](#how-it-works)
+- [Build and package](#build-and-package)
+- [Project layout](#project-layout)
+- [Status and limitations](#status-and-limitations)
+- [Security](#security)
+- [License](#license)
 
-## Por qué existe
+## Why it exists
 
-Minecraft Java Edition tiene un botón precioso — **Esc → «Abrir en LAN»** — que publica el mundo en la red local por multicast UDP (`224.0.2.60:4445`) y acepta conexiones TCP desde cualquier equipo de la misma red. Fuera de esa red no hay nada: ni el anuncio llega, ni el puerto es accesible.
+Minecraft Java Edition has a lovely button — **Esc → “Open to LAN”** — that publishes the world on the local network over UDP multicast (`224.0.2.60:4445`) and accepts TCP connections from any machine on the same network. Outside that network there is nothing: the announcement doesn't arrive and the port isn't reachable.
 
-Las soluciones habituales piden abrir puertos, instalar una VPN de malla o un driver de red virtual. CraftLink hace otra cosa: crea un **túnel TCP sobre la red de Steam**, que ya sabe atravesar NAT, CGNAT y firewalls domésticos, y **finge el anuncio LAN** en el PC del invitado para que Minecraft lo vea en «Multijugador → Mundos LAN» como un mundo más.
+The usual fixes ask you to forward ports, install a mesh VPN or a virtual network driver. CraftLink does something else: it creates a **TCP tunnel over Steam's network**, which already knows how to cross NAT, CGNAT and home firewalls, and it **fakes the LAN announcement** on the guest's PC so Minecraft lists it under “Multiplayer → LAN Worlds” like any other world.
 
-El resultado: dos personas, dos casas, un mundo, y el botón de siempre.
+The result: two people, two houses, one world, and the same old button.
 
-## Qué hace
+## What it does
 
 | | |
 |---|---|
-| **Túnel TCP transparente** | Cada conexión de Minecraft viaja como un flujo independiente sobre Steam, con ACK, control de flujo y reintentos. Minecraft no se entera de nada. |
-| **Anuncio LAN falso** | El invitado ve el mundo en la lista de multijugador con su nombre real y el sufijo «(Vía Steam)». También se muestra la dirección `127.0.0.1:<puerto>` para «Conexión directa». |
-| **Cuatro modos de ruta** | Inteligente (mide y elige), Automático de Steam, Solo Directo y Forzar Relay, cambiables con la sesión abierta. |
-| **SmartRoute** | Ráfaga de PING a las dos rutas, mediana + jitter + pérdidas, y se queda con la que de verdad va mejor. El desglose sale en el registro. |
-| **PIN de sala** | Opcional. El Host lo cambia en caliente; los que ya entraron siguen dentro. |
-| **Moderación** | Por jugador: ruta, ping, KB/s y conexiones abiertas, con `[Expulsar]` y `[Bloquear]`. El invitado recibe el motivo. |
-| **Métricas reales** | Ping de ida y vuelta cada 2 s, bajada/subida del último segundo y tráfico acumulado, medidos sobre el túnel. |
-| **Dos formas de abrir el mundo** | Detectando «Abrir en LAN» (automático) o apuntando a un servidor dedicado / puerto manual (`127.0.0.1:25565`). |
-| **Ventana y consola** | Interfaz gráfica en egui/eframe o el modo clásico `--cli`, con las mismas funciones. |
+| **Transparent TCP tunnel** | Every Minecraft connection travels as an independent stream over Steam, with ACK, flow control and retries. Minecraft never notices. |
+| **Fake LAN announcement** | The guest sees the world in the multiplayer list with its real name and the “(via Steam)” suffix. The `127.0.0.1:<port>` address is also shown for “Direct Connection”. |
+| **Four route modes** | Smart (measures and picks), Steam Automatic, Direct Only and Force Relay, switchable while the session is open. |
+| **SmartRoute** | PING burst over both routes, median + jitter + loss, and it keeps whichever really performs better. The breakdown goes to the log. |
+| **Room PIN** | Optional. The Host changes it live; players already inside stay in. |
+| **Moderation** | Per player: route, ping, KB/s and open connections, with `Kick` and `Block`. The guest is told why. |
+| **Real metrics** | Round-trip ping every 2 s, last-second down/up rate and total traffic, measured on the tunnel itself. |
+| **Two ways to open the world** | By detecting “Open to LAN” (automatic) or by pointing at a dedicated server / manual port (`127.0.0.1:25565`). |
+| **Window and console** | An egui/eframe GUI or the classic `--cli` mode, with the same features. |
 
-## Descarga
+## Download
 
-Los paquetes se publican en [**Releases**](https://github.com/iseaprojects/craftlink/releases):
+Packages are published under [**Releases**](https://github.com/iseaprojects/craftlink/releases):
 
-| Plataforma | Archivo | Notas |
+| Platform | File | Notes |
 |---|---|---|
-| Windows 10/11 x64 | `CraftLink-<versión>-win64.zip` | Descomprimir y ejecutar `craftlink.exe`. |
-| Linux x86-64 | `CraftLink-<versión>-x86_64.AppImage` | `chmod +x` y doble clic. Lleva dentro el cliente de Steam: no descarga nada. |
-| Linux x86-64 | `CraftLink-<versión>-linux-x86_64.tar.gz` | `./craftlink`. La primera vez descarga `steamclient.so` si no hay Steam instalado. |
+| Windows 10/11 x64 | `CraftLink-<version>-win64.zip` | Unzip and run `craftlink.exe`. |
+| Linux x86-64 | `CraftLink-<version>-x86_64.AppImage` | `chmod +x` and double-click. Ships the Steam client inside: it downloads nothing. |
+| Linux x86-64 | `CraftLink-<version>-linux-x86_64.tar.gz` | `./craftlink`. The first run downloads `steamclient.so` if Steam isn't installed. |
 
-En Windows, si el aviso del firewall sale gris, ejecuta `autorizar-firewall.ps1` como administrador. El túnel funciona igual sin esa regla; lo que la necesita es el multicast UDP 4445 para detectar el «Abrir en LAN».
+On Windows, if the firewall prompt comes up greyed out, run `autorizar-firewall.ps1` as administrator. The tunnel works without that rule; what needs it is UDP multicast 4445 for detecting “Open to LAN”.
 
-## Uso en tres pasos
+## Three steps
 
-**El que abre el mundo (Host)**
+**The one opening the world (Host)**
 
-1. Abre CraftLink y elige de dónde sale el mundo: `📡 Abrir en LAN` (automático) o `🖥️ Puerto fijo`.
-2. Escribe un PIN si quieres la sala cerrada y pulsa **`Ser Host`**.
-3. En Minecraft: abre tu mundo → **Esc → «Abrir en LAN»**. CraftLink detecta el puerto y te da el código. Pásaselo a la otra persona.
+1. Open CraftLink and pick where the world comes from: `📡 Open to LAN` (automatic) or `🖥️ Fixed port`.
+2. Type a PIN if you want the room closed, then press **`Be Host`**.
+3. In Minecraft: open your world → **Esc → “Open to LAN”**. CraftLink detects the port and gives you a code. Hand it to the other person.
 
-**El que se une (Invitado)**
+**The one joining (Guest)**
 
-1. Abre CraftLink, pega el código (`CL-…` o el número largo) y el PIN si lo hay.
-2. Pulsa **`Conectar`** (o `Pegar y conectar`).
-3. En 2–3 segundos el mundo aparece en **Multijugador → «Mundos LAN»**, con el nombre real del mundo y el sufijo «(Vía Steam)».
+1. Open CraftLink, paste the code (`CL-…` or the long number) and the PIN if there is one.
+2. Press **`Connect`** (or `Paste and connect`).
+3. Within 2–3 seconds the world shows up in **Multiplayer → “LAN Worlds”**, with the real world name and the “(via Steam)” suffix.
 
-El código cambia en cada ejecución: es la identidad anónima de esa sesión, no se guarda.
+The code changes on every run: it is that session's anonymous identity and it is never saved.
 
-## Ruta de conexión
+## Connection route
 
-CraftLink abre **dos puertos virtuales** contra el Host en la API moderna de Steam (`ISteamNetworkingSockets`): el `0` prefiere la ruta directa (ICE habilitado) y el `1` sólo admite relay (ICE deshabilitado). Según el modo, el invitado usa uno, el otro, o mide los dos y decide.
+CraftLink opens **two virtual ports** towards the Host on Steam's modern API (`ISteamNetworkingSockets`): port `0` prefers the direct route (ICE enabled) and port `1` only allows relay (ICE disabled). Depending on the mode, the guest uses one, the other, or measures both and decides.
 
-| Modo | Qué hace |
+| Mode | What it does |
 |---|---|
-| 🧠 **Inteligente** *(por defecto)* | Mide las dos rutas y se queda con la mejor. |
-| ⚡ **Automático** | Deja que Steam negocie, con preferencia por la directa. Sin medición. |
-| 🟢 **Solo directo** | Penaliza el relay (`P2PTransportSDRPenalty = 100000`): sólo se usa si no hay ninguna forma de ir directo. |
-| 🔵 **Forzar relay** | Todo el tráfico pasa por Valve SDR. Útil si tu red bloquea el P2P. |
+| 🧠 **Smart** *(default)* | Measures both routes and keeps the better one. |
+| ⚡ **Automatic** | Lets Steam negotiate, preferring direct. No measurement. |
+| 🟢 **Direct only** | Penalises relay (`P2PTransportSDRPenalty = 100000`): only used when there is no way to go direct. |
+| 🔵 **Force relay** | All traffic goes through Valve SDR. Useful when your network blocks P2P. |
 
-La ruta se puede cambiar con la sesión abierta: CraftLink reconecta por el otro puerto y la sesión de Minecraft sigue donde estaba.
+The route can be changed while the session is open: CraftLink reconnects on the other port and the Minecraft session carries on where it was.
 
 ### SmartRoute
 
-El invitado manda 6 PING separados 150 ms por la ruta directa (el primero se descarta: es el calentamiento), y con los 5 restantes calcula:
+The guest sends 6 PINGs 150 ms apart over the direct route (the first one is discarded as warm-up) and computes from the remaining 5:
 
 ```text
-mediana = RTT típico (ms)
-jitter  = media de |rtt[i] − rtt[i−1]|
-score   = mediana + 2,0 · jitter + 80,0 · perdidas
+median = typical RTT (ms)
+jitter = mean of |rtt[i] − rtt[i−1]|
+score  = median + 2.0 · jitter + 80.0 · loss
 ```
 
-Después repite con el relay. La directa gana por defecto; el relay sólo se queda si mejora **de verdad**:
+Then it repeats over the relay. Direct wins by default; relay only stays if it is **really** better:
 
 ```text
-score_relay + 15,0 <= score_directa   Y
-score_relay        <= score_directa · 0,88
+score_relay + 15.0 <= score_direct   AND
+score_relay        <= score_direct · 0.88
 ```
 
-Si la ruta que debía ser directa ya salió por relay (red sin P2P), se ahorra la segunda medición. Todo el desglose se escribe en el registro y `[Recalibrar ruta]` repite la medición sin tocar Minecraft.
+If the route that should have been direct already came out through relay (a network without P2P), the second measurement is skipped. The whole breakdown is written to the log, and `Recalibrate route` repeats the measurement without touching Minecraft.
 
-## PIN, expulsar y bloquear
+## PIN, kick and block
 
-- **PIN**: si el Host lo pone, el invitado lo escribe en `HELLO`. Sin PIN correcto no hay `INFO`, ni datos del juego, y tras unos intentos CraftLink deja de reintentar.
-- **Expulsar**: cierra la sesión de ese jugador; puede volver.
-- **Bloquear**: lo echa y lo ignora durante el resto de la sesión, aunque vuelva con el PIN correcto. `[Desbloquear todos]` lo perdona.
-- El cierre viaja con motivo (`1001` expulsado, `1002` bloqueado), así que el invitado ve «Te expulsaron de la sala» o «El Host te bloqueó» y deja de insistir.
-- Los bloqueos duran lo que dura el proceso del Host.
+- **PIN**: if the Host sets one, the guest sends it in `HELLO`. Without the right PIN there is no `INFO` and no game data, and after a few attempts CraftLink stops retrying.
+- **Kick**: closes that player's session; they can come back.
+- **Block**: kicks them and ignores them for the rest of the session, even if they come back with the right PIN. `Unblock all` forgives them.
+- The close carries a reason (`1001` kicked, `1002` blocked), so the guest sees “You were kicked from the room” or “The Host blocked you” and stops insisting.
+- Blocks last as long as the Host process does.
 
-## La ventana
+## The window
 
-Dos columnas y un registro fijo abajo:
+Two columns and a fixed log at the bottom:
 
-- **Izquierda**: la tarjeta de acción. Antes de conectar, dos pestañas (`🏠 Abrir mi mundo` / `🎮 Unirme a un mundo`); con sesión, «Tu sala» (Host) o «Tu enlace con el Host» (Invitado).
-- **Derecha**: el selector de ruta en cuatro chips y la ayuda, o la lista de jugadores si eres Host.
-- **Abajo**: el registro, siempre visible y redimensionable arrastrando el borde superior.
-- Si estrechas la ventana por debajo de 820 px, las columnas se apilan.
-- Tema oscuro/claro y escalado de Windows.
+- **Left**: the action card. Before connecting, two tabs (`🏠 Open my world` / `🎮 Join a world`); with a session, “Your room” (Host) or “Your link to the Host” (Guest).
+- **Right**: the route selector in four chips plus the help text, or the player list when you are the Host.
+- **Bottom**: the log, always visible and resizable by dragging its top edge.
+- If you narrow the window below 820 px, the columns stack.
+- Dark/light theme and Windows scaling.
 
-Con la sesión abierta, la tarjeta del invitado muestra la ruta real (`🟢 Directa P2P` o `🔵 Relay SDR` con su POP), la IP:puerto que ve Steam, el ping y la velocidad:
+With the session open, the guest's card shows the real route (`🟢 Direct P2P` or `🔵 SDR relay` with its POP), the IP:port Steam sees, the ping and the rate:
 
-![Tarjeta del invitado por relay con ping y KB/s reales](docs/img/invitado-relay.png)
+![Guest card over relay with real ping and KB/s](docs/img/invitado-relay.png)
 
-## Modo consola
+## Console mode
 
-`craftlink.exe --cli` (o `CraftLink.cmd`, o `./craftlink --cli`) abre el modo clásico de terminal. Con la sala abierta acepta órdenes:
+`craftlink.exe --cli` (or `CraftLink.cmd`, or `./craftlink --cli`) opens the classic terminal mode. With the room open it accepts commands:
 
 ```text
-expulsar <código>     echa a ese jugador (puede volver)
-bloquear <código>     lo echa y lo bloquea
-desbloquear           quita todos los bloqueos
-pin <texto>           cambia el PIN (vacío = sin PIN)
-modo <1-4>            cambia la ruta del invitado
-recalibrar            vuelve a medir la ruta
-ayuda                 recuerda esta lista
+kick <code>        removes that player (they can come back)
+block <code>       removes and blocks them
+unblock            clears every block
+pin <text>         changes the PIN (empty = no PIN)
+mode <1-4>         changes the guest route
+recalibrate        measures the route again
+language <code>    switches the language (es, en)
+help               prints this list
 ```
 
-## Cómo funciona
+## Languages
+
+The interface, the log and the console are translated at runtime. The source
+strings are English; `locales/es.tsv` holds the Spanish translation and
+`locales/README.md` explains how to add another language.
+
+- In the window: the globe menu in the header.
+- In the console: `language <code>`.
+- At startup: `--lang es`, the `CRAFTLINK_IDIOMA` environment variable or the
+  `idioma=` line in `craftlink.cfg`.
+- With none of those, CraftLink follows the system language and falls back to
+  English.
+
+## How it works
 
 ```text
- HOST                                          INVITADO
+ HOST                                           GUEST
  ┌──────────────────┐                        ┌──────────────────────┐
- │ Minecraft servidor│                        │ Minecraft cliente    │
+ │ Minecraft server │                        │ Minecraft client     │
  └──────────────────┘                        └──────────────────────┘
-         │ TCP 127.0.0.1:55432                        │ TCP <ip-LAN>:60123
+         │ TCP 127.0.0.1:55432                        │ TCP <LAN-ip>:60123
  ┌──────────────────┐   Steam P2P (Reliable)  ┌──────────────────────┐
- │  CraftLink Host  │◄───────────────────────►│  CraftLink Cliente   │
+ │  CraftLink Host  │◄───────────────────────►│  CraftLink Guest     │
  └──────────────────┘                        └──────────────────────┘
        │ UDP 224.0.2.60:4445                        │ UDP 224.0.2.60:4445
-       ▼ anuncio real de Minecraft                 ▼ anuncio "falso"
+       ▼ real Minecraft announcement                ▼ "fake" announcement
 ```
 
-- El Host escucha el anuncio LAN (o un puerto fijo) y espera peers sobre los dos puertos virtuales de Steam.
-- El Invitado levanta un proxy TCP en `0.0.0.0:0`, anuncia un mundo falso desde su IPv4 LAN y traduce cada conexión de Minecraft a un `ConnID` del túnel.
-- Cada paquete del túnel lleva `[ConnID: u32][Acción: u8][payload]`; las acciones son `CONNECT`, `DATA`, `DISCONNECT`, `ACK`, `HELLO`, `INFO`, `PING`, `PONG` y `RECHAZO`.
-- El transporte usa el canal *ReliableNoNagle* de Steam con búfer de envío de 4 MiB, recepción de 2 MiB, ritmo de 4 MiB/s y una cola de reintento de 32 MiB: si Steam se llena, los paquetes esperan turno en vez de perderse.
+- The Host listens for the LAN announcement (or a fixed port) and waits for peers on both Steam virtual ports.
+- The Guest brings up a TCP proxy on `0.0.0.0:0`, announces a fake world from its LAN IPv4 and maps every Minecraft connection to a tunnel `ConnID`.
+- Every tunnel packet carries `[ConnID: u32][Action: u8][payload]`; the actions are `CONNECT`, `DATA`, `DISCONNECT`, `ACK`, `HELLO`, `INFO`, `PING`, `PONG` and `REJECT`.
+- The transport uses Steam's *ReliableNoNagle* lane with a 4 MiB send buffer, 2 MiB receive buffer, a 4 MiB/s rate and a 32 MiB retry queue: if Steam fills up, packets wait their turn instead of being lost.
 
-El detalle completo —hilos, protocolo, temporizadores, matemática de SmartRoute, decisiones de diseño— está en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+The full detail — threads, protocol, timers, SmartRoute maths, design decisions — is in [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) (Spanish).
 
-## Compilar y empaquetar
+## Build and package
 
-Requisitos:
+Requirements:
 
-- Rust **stable** (el repo trae `rust-toolchain.toml`; `steamworks-sys` exige 1.80+).
-- Windows: Visual Studio Build Tools con el toolchain MSVC.
-- Linux: toolchain GNU; el enlace usa `libsteam_api.so`, que el *build script* de `steamworks-sys` copia desde el SDK que trae el propio crate.
+- Rust **stable** (the repo ships `rust-toolchain.toml`; `steamworks-sys` needs 1.80+).
+- Windows: Visual Studio Build Tools with the MSVC toolchain.
+- Linux: GNU toolchain; linking uses `libsteam_api.so`, which `steamworks-sys`'s build script copies from the SDK bundled with the crate.
 
 ```bash
 cargo build --release          # target/release/craftlink
-cargo test                     # 29 tests de protocolo, códigos y anuncios
+cargo test                     # protocol, codes, announcements, i18n
 cargo fmt --check
 cargo clippy --all-targets
 ```
 
-El proyecto está pensado para compilarse con poca CPU (`CARGO_BUILD_JOBS=4`), por si se hace en un portátil mientras se juega.
-
-Paquetes:
+Packages:
 
 ```powershell
-# Windows: dist\CraftLink + dist\CraftLink-<versión>-win64.zip
+# Windows: dist\CraftLink + dist\CraftLink-<version>-win64.zip
 pwsh -File scripts\empaquetar-windows.ps1
 ```
 
 ```bash
-# Linux: dist/linux/*.tar.gz y *.AppImage (necesita appimagetool en PATH)
+# Linux: dist/linux/*.tar.gz and *.AppImage (needs appimagetool in PATH)
 ./scripts/empaquetar-linux.sh
 ```
 
-Los dos scripts leen la versión de `Cargo.toml` y no tocan nada fuera de `dist/`.
+Both scripts read the version from `Cargo.toml` and touch nothing outside `dist/`.
 
-## Estructura del proyecto
+## Project layout
 
 ```text
 src/
-  main.rs        GUI (egui), proxy TCP, anuncio LAN, Host, Invitado, protocolo y tests
-  sockets.rs     Transporte SDR: dos vports, SmartRoute, búferes y cola de reintento
-  bin/gsprobe.rs Sonda de laboratorio: ¿hablan dos GameServer anónimos por P2P?
-build.rs         Copia la biblioteca de Steam junto al ejecutable al compilar
+  main.rs        GUI (egui), TCP proxy, LAN announcement, Host, Guest, protocol and tests
+  sockets.rs     SDR transport: two vports, SmartRoute, buffers and retry queue
+  i18n.rs        Translation engine, language detection and CLI/GUI switching
+  bin/gsprobe.rs Lab probe: do two anonymous GameServers talk over P2P?
+locales/
+  es.tsv         Spanish translation (the source strings are English)
+build.rs         Copies the Steam library next to the executable at build time
 docs/
-  ARQUITECTURA.md  Hilos, protocolo, rutas, métricas y decisiones
-  COMPILAR.md      Compilación, dependencias del sistema y empaquetado
+  ARQUITECTURA.md  Threads, protocol, routes, metrics and decisions
+  COMPILAR.md      Build, system dependencies and packaging
 packaging/
-  windows/       LEEME, lanzador de consola y script de firewall
-  linux/         LEEME, AppRun, .desktop e icono del AppImage
-scripts/         Empaquetado para Windows y Linux
-.github/         CI, release y plantillas de issues/PR
+  windows/       Manual, console launcher and firewall script
+  linux/         Manual, AppRun, .desktop and AppImage icon
+scripts/         Windows and Linux packaging
+.github/         CI, release and issue/PR templates
 ```
 
-## Estado y limitaciones
+## Status and limitations
 
-- Versión **0.3.1**, en desarrollo activo. Ver [`CHANGELOG.md`](CHANGELOG.md).
-- Windows x64 y Linux x86-64. macOS no está soportado (Steam SDR sí existe, pero no se prueba).
-- AppID **480** («Spacewar»), el de pruebas de Valve: por eso no hace falta cuenta ni tener Steam abierto. Es el mismo que usan muchas herramientas de este tipo.
-- El PIN no es criptografía: evita que entre quien no lo sabe, no protege el contenido. El cifrado y la autenticación del tráfico los pone Steam.
-- El túnel mueve TCP; Minecraft no usa UDP para el juego, así que no hay nada más que traducir.
+- Version **0.4.0**, under active development. See [`CHANGELOG.md`](CHANGELOG.md).
+- Windows x64 and Linux x86-64. macOS is not supported (Steam SDR exists there, but it is untested).
+- AppID **480** (“Spacewar”), Valve's test app: that is why no account is needed and Steam doesn't have to be running. Many tools of this kind use the same one.
+- The PIN is not cryptography: it keeps out people who don't know it, it does not protect the content. Encryption and authentication of the traffic are Steam's job.
+- The tunnel moves TCP; Minecraft doesn't use UDP for gameplay, so there is nothing else to translate.
 
-## Seguridad
+## Security
 
-El tráfico va cifrado y autenticado por Steam: un tercero no puede leerlo ni suplantar a un peer sin su SteamID. Aun así, CraftLink es una herramienta para jugar con gente de confianza: el Host acepta conexiones de cualquiera que tenga el código, y el PIN es sólo una puerta. Para reportar un problema, mira [`SECURITY.md`](SECURITY.md).
+Traffic is encrypted and authenticated by Steam: a third party cannot read it or impersonate a peer without its SteamID. Even so, CraftLink is a tool for playing with people you trust: the Host accepts connections from anyone holding the code, and the PIN is only a door. To report a problem, see [`SECURITY.md`](SECURITY.md).
 
-## Licencia
+## License
 
 [MIT](LICENSE) © 2026 ISEA Projects.
 
-CraftLink no está afiliado a Mojang, Microsoft ni Valve. Minecraft es una marca de Mojang Studios; Steam es una marca de Valve Corporation.
+CraftLink is not affiliated with Mojang, Microsoft or Valve. Minecraft is a trademark of Mojang Studios; Steam is a trademark of Valve Corporation.

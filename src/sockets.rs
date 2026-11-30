@@ -20,6 +20,7 @@
 // locks compartidos con la interfaz. El mundo asíncrono se comunica con
 // `SteamCmd` / `SteamEvent`, igual que antes.
 
+use crate::{t, tf};
 use crate::{EstadoP2P, SteamCmd, SteamEvent};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::net::{Ipv4Addr, Ipv6Addr};
@@ -98,9 +99,9 @@ pub const TEXTO_BLOQUEADO: &str = "El Host te bloqueó";
 /// Traduce el motivo de cierre de una conexión a texto para el registro.
 fn motivo_legible(codigo: i32) -> String {
     match codigo {
-        MOTIVO_EXPULSADO => "el Host te expulsó de la sala".to_string(),
-        MOTIVO_BLOQUEADO => "el Host te bloqueó".to_string(),
-        otro => format!("motivo {otro}"),
+        MOTIVO_EXPULSADO => t!("the Host kicked you from the room").to_string(),
+        MOTIVO_BLOQUEADO => t!("the Host blocked you").to_string(),
+        otro => tf!("reason {otro}"),
     }
 }
 
@@ -134,30 +135,30 @@ impl ModoRuta {
     /// Texto del selector.
     pub fn etiqueta(self) -> &'static str {
         match self {
-            Self::Inteligente => "🧠 Inteligente (Benchmark Directo vs Relay)",
-            Self::Automatico => "⚡ Automático Steam (Priorizar Directo)",
-            Self::SoloDirecto => "🟢 Solo Directo (Sin Relay)",
-            Self::ForzarRelay => "🔵 Forzar Relay (Valve SDR)",
+            Self::Inteligente => t!("🧠 Smart (Direct vs Relay Benchmark)"),
+            Self::Automatico => t!("⚡ Steam Automatic (Prefer Direct)"),
+            Self::SoloDirecto => t!("🟢 Direct Only (No Relay)"),
+            Self::ForzarRelay => t!("🔵 Force Relay (Valve SDR)"),
         }
     }
 
     /// Texto corto para los chips del selector de la ventana.
     pub fn etiqueta_corta(self) -> &'static str {
         match self {
-            Self::Inteligente => "🧠 Inteligente",
-            Self::Automatico => "⚡ Automático",
-            Self::SoloDirecto => "🟢 Solo directo",
-            Self::ForzarRelay => "🔵 Forzar relay",
+            Self::Inteligente => t!("🧠 Smart"),
+            Self::Automatico => t!("⚡ Automatic"),
+            Self::SoloDirecto => t!("🟢 Direct only"),
+            Self::ForzarRelay => t!("🔵 Force relay"),
         }
     }
 
     /// Nombre completo para la línea de detalle bajo los chips.
     pub fn nombre(self) -> &'static str {
         match self {
-            Self::Inteligente => "Inteligente · benchmark directo vs relay",
-            Self::Automatico => "Automático Steam · prioriza la ruta directa",
-            Self::SoloDirecto => "Solo Directo · sin relay",
-            Self::ForzarRelay => "Forzar Relay · Valve SDR",
+            Self::Inteligente => t!("Smart · direct vs relay benchmark"),
+            Self::Automatico => t!("Steam Automatic · prefers the direct route"),
+            Self::SoloDirecto => t!("Direct Only · no relay"),
+            Self::ForzarRelay => t!("Force Relay · Valve SDR"),
         }
     }
 
@@ -165,16 +166,16 @@ impl ModoRuta {
     pub fn ayuda(self) -> &'static str {
         match self {
             Self::Inteligente => {
-                "Mide la ida y vuelta por las dos rutas y usa la que de verdad va mejor."
+                t!("Measures the round trip over both routes and uses the one that really performs better.")
             }
             Self::Automatico => {
-                "Steam negocia la ruta y prefiere la conexión directa cuando es posible."
+                t!("Steam negotiates the route and prefers a direct connection when possible.")
             }
             Self::SoloDirecto => {
-                "Penaliza el relay para que sólo se use si no hay ninguna forma de ir directo."
+                t!("Penalizes the relay so it is only used when there is no way to go direct.")
             }
             Self::ForzarRelay => {
-                "Todo el tráfico pasa por la red de Valve; útil si tu red bloquea el P2P."
+                t!("All traffic goes through Valve's network; useful if your network blocks P2P.")
             }
         }
     }
@@ -268,15 +269,15 @@ pub fn select_best_route(directa: &RouteScore, relay: &RouteScore) -> RutaElegid
 /// Texto en español del estado de disponibilidad de SDR.
 fn texto_disponibilidad(valor: i32) -> &'static str {
     match valor {
-        100 => "lista",
-        3 => "conectando con la red de relays…",
-        2 => "esperando turno…",
-        1 => "sin empezar",
-        -10 => "reintentando…",
-        -100 => "antes disponible",
-        -101 => "no disponible",
-        -102 => "no se puede intentar",
-        _ => "desconocido",
+        100 => t!("ready"),
+        3 => t!("connecting to the relay network…"),
+        2 => t!("waiting for its turn…"),
+        1 => t!("not started"),
+        -10 => t!("retrying…"),
+        -100 => t!("previously available"),
+        -101 => t!("unavailable"),
+        -102 => t!("cannot try"),
+        _ => t!("unknown"),
     }
 }
 
@@ -567,7 +568,7 @@ impl PeerSdr {
                 Paso::Conectando { vport, desde } => match self.conexiones.get(&vport) {
                     Some(conexion) if conexion.estado == CONECTADO => {
                         if seleccion.modo == ModoRuta::Inteligente {
-                            emit!("[SmartRoute] Midiendo la ruta del vport {vport}…");
+                            emit!("[SmartRoute] Measuring the route on vport {vport}…");
                             seleccion.paso =
                                 Paso::Midiendo(SondaRtt::nueva(conexion.handle, vport, ahora));
                             continue;
@@ -575,7 +576,7 @@ impl PeerSdr {
                         self.activa = Some(vport);
                         self.avisar_ruta(
                             Some(vport),
-                            format!("Ruta fijada: {}", seleccion.modo.etiqueta()),
+                            tf!("Route locked: {}", seleccion.modo.etiqueta()),
                         );
                         return;
                     }
@@ -583,16 +584,16 @@ impl PeerSdr {
                         if conexion.estado == CERRADO_POR_PEER
                             || conexion.estado == PROBLEMA_LOCAL =>
                     {
-                        emit_err!("[Ruta] Steam no pudo abrir la conexión del vport {vport}.");
-                        self.avisar_ruta(None, "No se pudo abrir la conexión".to_string());
+                        emit_err!("[Route] Steam could not open the vport {vport} connection.");
+                        self.avisar_ruta(None, t!("Could not open the connection").to_string());
                         return;
                     }
                     _ if ahora.duration_since(desde) > ESPERA_CONEXION => {
                         emit_err!(
-                            "[Ruta] La conexión del vport {vport} no respondió en {} s.",
+                            "[Route] The vport {vport} connection did not respond within {} s.",
                             ESPERA_CONEXION.as_secs()
                         );
-                        self.avisar_ruta(None, "La conexión no respondió".to_string());
+                        self.avisar_ruta(None, t!("The connection did not respond").to_string());
                         return;
                     }
                     _ => {
@@ -618,10 +619,10 @@ impl PeerSdr {
                     }
                     let Some(actual) = sonda.resultado() else {
                         emit_err!(
-                            "[SmartRoute] El vport {} no contestó a ninguna sonda.",
+                            "[SmartRoute] vport {} did not answer any probe.",
                             sonda.vport
                         );
-                        self.avisar_ruta(None, "Las sondas no obtuvieron respuesta".into());
+                        self.avisar_ruta(None, t!("The probes got no answer").into());
                         return;
                     };
                     let Some(es_relay) = self
@@ -629,21 +630,20 @@ impl PeerSdr {
                         .get(&sonda.vport)
                         .map(|conexion| conexion.relay)
                     else {
-                        emit_err!("[SmartRoute] La conexión medida se cerró.");
+                        emit_err!("[SmartRoute] The measured connection closed.");
                         return;
                     };
                     // Si la que debería ir directa ya va por relay, comparar
                     // con el vport 1 daría lo mismo: se ahorra la espera.
                     if sonda.vport == VPORT_DIRECTO && es_relay {
                         emit!(
-                            "[SmartRoute] La ruta directa ya va por relay SDR \
-                             (mediana {:.0} ms): se omite la comparación con el vport 1.",
+                            "[SmartRoute] The direct route is already going through the SDR relay (median {:.0} ms): skipping the comparison with vport 1.",
                             actual.mediana_ms
                         );
                         self.activa = Some(VPORT_DIRECTO);
                         self.avisar_ruta(
                             Some(VPORT_DIRECTO),
-                            "Steam ya eligió relay por su cuenta".to_string(),
+                            t!("Steam already chose the relay on its own").to_string(),
                         );
                         return;
                     }
@@ -653,8 +653,7 @@ impl PeerSdr {
                         VPORT_DIRECTO
                     };
                     emit!(
-                        "[SmartRoute] Vport {}: mediana {:.0} ms, jitter {:.1} ms, \
-                         score {:.1}. Abriendo el vport {otro} para comparar…",
+                        "[SmartRoute] Vport {}: median {:.0} ms, jitter {:.1} ms, score {:.1}. Opening vport {otro} to compare…",
                         sonda.vport,
                         actual.mediana_ms,
                         actual.jitter_ms,
@@ -682,7 +681,7 @@ impl PeerSdr {
                     match self.conexiones.get(&otro) {
                         Some(conexion) if conexion.estado == CONECTADO => {
                             let handle = conexion.handle;
-                            emit!("[SmartRoute] Midiendo la ruta del vport {otro}…");
+                            emit!("[SmartRoute] Measuring the route on vport {otro}…");
                             seleccion.paso = Paso::MidiendoOtro {
                                 sonda: SondaRtt::nueva(handle, otro, ahora),
                                 actual,
@@ -695,26 +694,24 @@ impl PeerSdr {
                                 || conexion.estado == PROBLEMA_LOCAL =>
                         {
                             emit!(
-                                "[SmartRoute] No se pudo abrir el vport {otro}; se mantiene \
-                                 el vport {vport_actual}."
+                                "[SmartRoute] Could not open vport {otro}; keeping vport {vport_actual}."
                             );
                             self.activa = Some(vport_actual);
                             self.avisar_ruta(
                                 Some(vport_actual),
-                                "La ruta alternativa no se pudo abrir".to_string(),
+                                t!("The alternative route could not be opened").to_string(),
                             );
                             return;
                         }
                         _ if ahora.duration_since(desde) > ESPERA_CONEXION => {
                             emit!(
-                                "[SmartRoute] El vport {otro} no conectó en {} s; se mantiene \
-                                 el vport {vport_actual}.",
+                                "[SmartRoute] vport {otro} did not connect within {} s; keeping vport {vport_actual}.",
                                 ESPERA_CONEXION.as_secs()
                             );
                             self.activa = Some(vport_actual);
                             self.avisar_ruta(
                                 Some(vport_actual),
-                                "La ruta alternativa tardó demasiado".to_string(),
+                                t!("The alternative route took too long").to_string(),
                             );
                             return;
                         }
@@ -754,14 +751,13 @@ impl PeerSdr {
                     }
                     let Some(otro) = sonda.resultado() else {
                         emit!(
-                            "[SmartRoute] El vport {} no contestó; se mantiene el vport \
-                             {vport_actual}.",
+                            "[SmartRoute] vport {} did not answer; keeping vport {vport_actual}.",
                             sonda.vport
                         );
                         self.activa = Some(vport_actual);
                         self.avisar_ruta(
                             Some(vport_actual),
-                            "La ruta alternativa no respondió".to_string(),
+                            t!("The alternative route did not respond").to_string(),
                         );
                         return;
                     };
@@ -783,8 +779,7 @@ impl PeerSdr {
         };
         let ganadora = select_best_route(&directa, &relay);
         emit!(
-            "[SmartRoute] Directa (mediana {:.0} ms, jitter {:.1} ms, score {:.1}) vs \
-             Relay SDR (mediana {:.0} ms, jitter {:.1} ms, score {:.1}) -> Ganadora: {}",
+            "[SmartRoute] Direct (median {:.0} ms, jitter {:.1} ms, score {:.1}) vs SDR relay (median {:.0} ms, jitter {:.1} ms, score {:.1}) -> Winner: {}",
             directa.mediana_ms,
             directa.jitter_ms,
             directa.score,
@@ -792,8 +787,8 @@ impl PeerSdr {
             relay.jitter_ms,
             relay.score,
             match ganadora {
-                RutaElegida::Directa => "Directa",
-                RutaElegida::Relay => "Relay SDR",
+                RutaElegida::Directa => t!("Direct"),
+                RutaElegida::Relay => t!("SDR relay"),
             }
         );
 
@@ -812,8 +807,8 @@ impl PeerSdr {
         self.avisar_ruta(
             Some(ganador),
             match ganadora {
-                RutaElegida::Directa => "SmartRoute eligió la ruta directa",
-                RutaElegida::Relay => "SmartRoute eligió el relay SDR",
+                RutaElegida::Directa => t!("SmartRoute chose the direct route"),
+                RutaElegida::Relay => t!("SmartRoute chose the SDR relay"),
             }
             .to_string(),
         );
@@ -902,7 +897,7 @@ impl Transporte {
     /// Deja lista la red de relays y la autenticación de conexiones.
     fn preparar_red(&mut self) {
         if self.sockets.is_null() {
-            emit_err!("[Steam] La interfaz de sockets no está disponible.");
+            emit_err!("[Steam] The sockets interface is not available.");
             return;
         }
 
@@ -916,7 +911,7 @@ impl Transporte {
             )
         };
         if !permitido {
-            emit_err!("[Steam] No se pudo permitir el tráfico sin autenticación.");
+            emit_err!("[Steam] Could not allow unauthenticated traffic.");
         }
 
         // Búferes grandes: con los 512 KiB por defecto, cargar chunks hace que
@@ -945,7 +940,7 @@ impl Transporte {
                 )
             };
             if !aplicado {
-                emit_err!("[Steam] No se pudo ampliar un búfer de red ({clave:?}).");
+                emit_err!("[Steam] Could not enlarge a network buffer ({clave:?}).");
             }
         }
 
@@ -955,14 +950,14 @@ impl Transporte {
             sys::SteamAPI_ISteamNetworkingUtils_GetRelayNetworkStatus(self.utils, &mut detalles)
         };
         emit!(
-            "[Steam] Red de relays (SDR): {}",
+            "[Steam] Relay network (SDR): {}",
             texto_disponibilidad(estado as i32)
         );
 
         let auth =
             unsafe { sys::SteamAPI_ISteamNetworkingSockets_InitAuthentication(self.sockets) };
         emit!(
-            "[Steam] Autenticación de conexiones: {}",
+            "[Steam] Connection authentication: {}",
             texto_disponibilidad(auth as i32)
         );
     }
@@ -975,7 +970,7 @@ impl Transporte {
         };
         let texto = texto_disponibilidad(estado as i32).to_string();
         if texto != self.relay_texto {
-            emit!("[Steam] Red de relays (SDR): {texto}");
+            emit!("[Steam] Relay network (SDR): {texto}");
             self.relay_texto = texto;
         }
     }
@@ -1007,16 +1002,16 @@ impl Transporte {
                 )
             };
             if handle == sys::k_HSteamListenSocket_Invalid {
-                emit_err!("[Host] No se pudo abrir el puerto virtual {vport} de Steam.");
+                emit_err!("[Host] Could not open Steam virtual port {vport}.");
                 continue;
             }
             self.escuchas.insert(handle, vport);
             emit!(
-                "[Host] Puerto virtual {vport} abierto ({}).",
+                "[Host] Virtual port {vport} open ({}).",
                 if vport == VPORT_RELAY {
-                    "sólo relay SDR"
+                    t!("SDR relay only")
                 } else {
-                    "prefiere ruta directa"
+                    t!("prefers the direct route")
                 }
             );
         }
@@ -1074,19 +1069,19 @@ impl Transporte {
         };
         if handle == sys::k_HSteamNetConnection_Invalid {
             emit_err!(
-                "[Ruta] Steam rechazó la conexión con {} en el vport {vport}.",
+                "[Route] Steam rejected the connection to {} on vport {vport}.",
                 crate::encode_short_code(id)
             );
             return;
         }
 
         emit!(
-            "[Ruta] Conectando con {} por el vport {vport} ({})…",
+            "[Route] Connecting to {} on vport {vport} ({})…",
             crate::encode_short_code(id),
             if vport == VPORT_RELAY {
-                "relay SDR"
+                t!("SDR relay")
             } else {
-                "ruta directa"
+                t!("direct route")
             }
         );
         let peer = self.peers.entry(id).or_default();
@@ -1222,8 +1217,7 @@ impl Transporte {
             // servir un flujo a medias no.
             self.reintentos.remove(&handle);
             emit_err!(
-                "[Steam] El búfer de envío no da abasto ({} MiB en espera); \
-                 se cierra la conexión para no corromper el túnel.",
+                "[Steam] The send buffer is overwhelmed ({} MiB pending); closing the connection to avoid corrupting the tunnel.",
                 en_espera / (1024 * 1024)
             );
             self.cerrar_handle(handle);
@@ -1288,8 +1282,8 @@ impl Transporte {
         if paquetes == 0 {
             return;
         }
-        let _ = self.evt_tx.send(SteamEvent::Log(format!(
-            "Búfer de envío lleno: {paquetes} paquetes ({} KiB) en espera.",
+        let _ = self.evt_tx.send(SteamEvent::Log(tf!(
+            "Send buffer full: {paquetes} packets ({} KiB) pending.",
             bytes / 1024
         )));
     }
@@ -1297,8 +1291,8 @@ impl Transporte {
     fn avisar_envio(&mut self, bytes: usize, codigo: i32) {
         if self.ultimo_error_envio.elapsed() > Duration::from_secs(3) {
             self.ultimo_error_envio = Instant::now();
-            let _ = self.evt_tx.send(SteamEvent::Log(format!(
-                "Steam descartó un paquete de {bytes} bytes (código {codigo})."
+            let _ = self.evt_tx.send(SteamEvent::Log(tf!(
+                "Steam dropped a {bytes}-byte packet (code {codigo})."
             )));
         }
     }
@@ -1469,14 +1463,14 @@ impl Transporte {
                     };
                     if resultado as i32 != sys::EResult::k_EResultOK as i32 {
                         emit_err!(
-                            "[Ruta] No se pudo aceptar la conexión de {} (código {}).",
+                            "[Route] Could not accept the connection from {} (code {}).",
                             crate::encode_short_code(peer),
                             resultado as i32
                         );
                         continue;
                     }
                     emit!(
-                        "[Ruta] Conexión entrante de {} por el vport {vport}.",
+                        "[Route] Incoming connection from {} on vport {vport}.",
                         crate::encode_short_code(peer)
                     );
                     // Si ya había una conexión en ese vport (reconexión), la
@@ -1516,14 +1510,14 @@ impl Transporte {
                             let texto = match info.m_eEndReason {
                                 MOTIVO_EXPULSADO => TEXTO_EXPULSADO.to_string(),
                                 MOTIVO_BLOQUEADO => TEXTO_BLOQUEADO.to_string(),
-                                _ => format!("Se perdió la conexión del vport {vport}"),
+                                _ => tf!("Lost the connection on vport {vport}"),
                             };
                             peer.avisar_ruta(None, texto);
                         }
                     }
                     self.cerrar_handle(handle);
                     emit!(
-                        "[Ruta] Conexión con {} cerrada (vport {vport}, {}).",
+                        "[Route] Connection to {} closed (vport {vport}, {}).",
                         crate::encode_short_code(peer_id),
                         motivo_legible(info.m_eEndReason)
                     );
@@ -1575,7 +1569,7 @@ impl Transporte {
             SteamCmd::LimpiarBloqueos => {
                 if !self.bloqueados.is_empty() {
                     self.bloqueados.clear();
-                    emit!("[Ruta] Bloqueos retirados: se vuelve a aceptar a cualquiera.");
+                    emit!("[Route] Blocks cleared: anyone is accepted again.");
                 }
             }
         }
@@ -1645,7 +1639,7 @@ impl Transporte {
         }
         if let Some((vport, motivo)) = aviso {
             if let Some(vport) = vport {
-                emit!("[Ruta] Activada la ruta del vport {vport}: {motivo}");
+                emit!("[Route] Route on vport {vport} enabled: {motivo}");
             }
             let _ = self.evt_tx.send(SteamEvent::Ruta {
                 peer: SteamId::from_raw(id),
@@ -1870,8 +1864,8 @@ pub fn start_steam_pump(
             let logon_evt = evt_tx.clone();
             let _logon_fail_cb =
                 server.register_callback(move |f: steamworks::SteamServerConnectFailure| {
-                    let _ = logon_evt.send(SteamEvent::Log(format!(
-                        "Logon anónimo: motivo {:?} (reintentando={})",
+                    let _ = logon_evt.send(SteamEvent::Log(tf!(
+                        "Anonymous logon: reason {:?} (retrying={})",
                         f.reason, f.still_retrying
                     )));
                 });
@@ -1906,10 +1900,8 @@ pub fn start_steam_pump(
                         }
                         if !avisado && arranque.elapsed() >= crate::LOGON_TIMEOUT {
                             avisado = true;
-                            let _ = evt_tx.send(SteamEvent::LogonFailed(format!(
-                                "Steam no asignó un GameServer anónimo en {} s. \
-                                 Comprueba la conexión a Internet y que el puerto \
-                                 UDP de consultas no esté bloqueado.",
+                            let _ = evt_tx.send(SteamEvent::LogonFailed(tf!(
+                                "Steam did not assign an anonymous GameServer within {} s. Check your Internet connection and that the UDP query port is not blocked.",
                                 crate::LOGON_TIMEOUT.as_secs()
                             )));
                         }
@@ -1925,7 +1917,7 @@ pub fn start_steam_pump(
                 std::thread::sleep(crate::STEAM_PUMP_INTERVAL);
             }
         })
-        .expect("no se pudo crear el hilo de Steam");
+        .expect(t!("could not create the Steam thread"));
 }
 
 // ============================================================================

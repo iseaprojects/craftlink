@@ -21,9 +21,13 @@ por encima de las demás: **que siga siendo abrir, pegar un código y jugar**.
 
 ## Estilo
 
-- **Idioma**: código, comentarios, mensajes de registro, interfaz y documentos
-  en español. Los nombres de tipos y funciones también (`ModoRuta`, `FijarModo`),
-  salvo los que vienen de Steam (`SteamId`, `NetworkingConfigValue`).
+- **Idioma**: los textos visibles (interfaz, registro, consola) van en inglés
+  dentro del código y **siempre** por `t!`, `tf!`, `emit!` o `emit_err!`; nada
+  de cadenas sueltas en la interfaz. La traducción al español vive en
+  `locales/es.tsv` (ver [`locales/README.md`](locales/README.md)). Comentarios,
+  documentos, nombres de tipos y funciones siguen en español (`ModoRuta`,
+  `FijarModo`), salvo los que vienen de Steam (`SteamId`,
+  `NetworkingConfigValue`). Los commits también van en español.
 - **Comentarios**: explican *por qué*, no *qué*. Si un número es raro (un
   timeout, un búfer, un umbral), di de dónde sale.
 - **Formato**: `cargo fmt`. Nada de cambios masivos de formato mezclados con un
@@ -56,8 +60,11 @@ por encima de las demás: **que siga siendo abrir, pegar un código y jugar**.
 - Cambios visibles → `CHANGELOG.md` (sección «No publicado») y, si afectan al
   uso, el LEEME de `packaging/`.
 - Cambios de arquitectura → `docs/ARQUITECTURA.md`.
+- Textos nuevos → `t!`/`tf!` en el código y su línea en `locales/es.tsv`;
+  `cargo test` avisa si falta.
 - Los textos de `packaging/windows/LEEME.txt` y `packaging/linux/LEEME.txt` se
-  mantienen a mano; el de Linux es el de Windows adaptado a la plataforma.
+  mantienen a mano; el de Linux es el de Windows adaptado a la plataforma. Los
+  `README.txt` de ambos paquetes son la versión corta en inglés.
 
 ## Pull requests
 

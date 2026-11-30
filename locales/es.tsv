@@ -1,0 +1,335 @@
+# Traduccion al espanol de CraftLink.
+# Formato: texto original <TAB> traduccion. Ver src/i18n.rs.
+
+\n[Client] Disconnecting...	\n[Cliente] Desconectando...
+\n[Error] {e}	\n[Error] {e}
+\n[Host] Shutting down...	\n[Host] Cerrando...
+  AppID {} · no TUN/TAP · local proxy	  AppID {} · sin TUN/TAP · proxy local
+  CraftLink  ·  Minecraft LAN over Steam P2P	  CraftLink  ·  Minecraft LAN sobre Steam P2P
+  CraftLink can work without Steam running, but it needs	  CraftLink puede funcionar sin Steam abierto, pero necesita
+  Room code: {corto}	  Código de sala: {corto}
+  ERROR: that code belongs to this very process ({}).	  ERROR: ese código es el de este mismo proceso ({}).
+  Anonymous GameServer: no Steam running and no account.	  GameServer anónimo: sin Steam abierto ni cuenta.
+  Full ID:        {}	  ID completo:    {}
+  Paste the code shown in the Host window.	  Pega el código que muestra la ventana del Host.
+  Give either of the two to your friend. It changes on every run.	  Pásale cualquiera de los dos a tu amigo. Cambia en cada ejecución.
+  They are copied from Steam if installed, or downloaded from the	  Se copian de Steam si está instalado o se descargan del CDN
+  [1] Detect \"Open to LAN\" (automatic)	  [1] Detectar «Abrir en LAN» (automático)
+  [1] Be Host (Create Room)	  [1] Ser Host (Crear Sala)
+  [2] Dedicated server / manual port	  [2] Servidor dedicado / puerto manual
+  [2] Join Room (Paste Host code)	  [2] Unirse a Sala (Pegar código del Host)
+  Valve CDN. Check your Internet connection and make sure `curl`	  de Valve. Comprueba la conexión a Internet y que `curl`
+  works.	  funcione.
+  {} next to the executable.	  {} junto al ejecutable.
+\"{limpio}\" is not a valid Steam ID	\"{limpio}\" no es un ID de Steam válido
+\"{limpio}\" is not a valid room code	\"{limpio}\" no es un código de sala válido
+\"{limpio}\" is not a port number	\"{limpio}\" no es un número de puerto
+NOTICE: could not install the embedded Steam client.	AVISO: no pude instalar el cliente Steam embebido.
+Open your world with \"Open to LAN\", or ask the Host for the code.	Abre tu mundo con «Abrir en LAN», o pide el código al Host.
+It appears here as soon as you press \"Be Host\"	Aparece aquí en cuanto pulses «Ser Host»
+Starting…	Arrancando…
+Steam Automatic · prefers the direct route	Automático Steam · prioriza la ruta directa
+No activity yet.	Aún no hay actividad.
+Block	Bloquear
+Blocks cleared	Bloqueos retirados
+Send buffer full: {paquetes} packets ({} KiB) pending.	Búfer de envío lleno: {paquetes} paquetes ({} KiB) en espera.
+Switching to \"{}\"…	Cambiando a «{}»…
+Switching the route with Steam…	Cambiando la ruta con Steam…
+Connected to the Host through Steam	Conectado al Host por Steam
+Connecting to Steam (anonymous game server)...	Conectando con Steam (game server anónimo)...
+Connecting to Steam…	Conectando con Steam…
+Connecting to the Host {}…	Conectando con el Host {}…
+Connecting to the Host…	Conectando con el Host…
+Connect	Conectar
+Copy	Copiar
+Copy log	Copiar registro
+CraftLink finished.	CraftLink finalizado.
+CraftLink connects to 127.0.0.1:<port> without waiting for Minecraft's announcement.	CraftLink se conecta a 127.0.0.1:<puerto> sin esperar el anuncio de Minecraft.
+CraftLink · Minecraft LAN over Steam P2P	CraftLink · Minecraft LAN sobre Steam P2P
+CraftLink — Minecraft LAN over Steam	CraftLink — Minecraft LAN por Steam
+Code copied	Código copiado
+Room code	Código de sala
+Host code	Código del Host
+How it works	Cómo funciona
+How Steam carries the guest's data.	Cómo lleva Steam los datos del invitado.
+Where the world comes from:	De dónde sale el mundo:
+Unblock ({})	Desbloquear ({})
+Address copied	Dirección copiada
+Direct	Directa
+The Host blocked you	El Host te bloqueó
+Window mode is only available on Windows and Linux.	El modo ventana sólo está disponible en Windows y Linux.
+The world will appear in Minecraft → Multiplayer → \"LAN Worlds\".	El mundo aparecerá solo en Minecraft → Multijugador → «Mundos LAN».
+The world is already in Minecraft: Multiplayer → \"LAN Worlds\".	El mundo ya está en Minecraft: Multijugador → «Mundos LAN».
+The clipboard does not contain a room code	El portapapeles no trae un código de sala
+In Minecraft: Esc → \"Open to LAN\". CraftLink detects the world and port.	En Minecraft: Esc → «Abrir en LAN». CraftLink detecta el mundo y el puerto.
+Join the world from Multiplayer in Minecraft	Entra al mundo desde Multijugador en Minecraft
+Join from Minecraft → Multiplayer → \"LAN Worlds\".	Entra desde Minecraft → Multijugador → «Mundos LAN».
+Waiting for you to open the world in Minecraft (Open to LAN)…	Esperando a que abras el mundo en Minecraft (Abrir en LAN)…
+Waiting for you to open the world in Minecraft…	Esperando a que abras el mundo en Minecraft…
+Waiting for players on the manual port…	Esperando jugadores en el puerto manual…
+Kick	Expulsar
+Force Relay · Valve SDR	Forzar Relay · Valve SDR
+Steam ID: {largo}	ID Steam: {largo}
+Language	Idioma
+Smart · direct vs relay benchmark	Inteligente · benchmark directo vs relay
+Player blocked	Jugador bloqueado
+Player kicked	Jugador expulsado
+Players ({})	Jugadores ({})
+The connection did not respond	La conexión no respondió
+The alternative route did not respond	La ruta alternativa no respondió
+The alternative route could not be opened	La ruta alternativa no se pudo abrir
+The alternative route took too long	La ruta alternativa tardó demasiado
+The previous session is still open	La sesión anterior sigue abierta
+The probes got no answer	Las sondas no obtuvieron respuesta
+Clear	Limpiar
+Ready · code {}	Listo · código {}
+Anonymous logon: reason {:?} (retrying={})	Logon anónimo: motivo {:?} (reintentando={})
+Measures the round trip over both routes and uses the one that really performs better.	Mide la ida y vuelta por las dos rutas y usa la que de verdad va mejor.
+Measuring the link…	Midiendo el enlace…
+Measuring direct and relay again…	Midiendo otra vez directa y relay…
+Minecraft LAN through Steam · no TUN/TAP	Minecraft LAN a través de Steam · sin TUN/TAP
+Light mode	Modo claro
+Dark mode	Modo oscuro
+World: {} — waiting for players	Mundo: {} — esperando jugadores
+Nobody connected yet. Give the room code to your friend.	Nadie conectado todavía. Pásale el código de sala a tu amigo.
+Could not read the clipboard; paste with Ctrl+V	No pude leer el portapapeles; pega con Ctrl+V
+Could not open the connection	No se pudo abrir la conexión
+Could not connect to Steam: {e}	No se pudo conectar con Steam: {e}
+Could not create the async runtime: {e}	No se pudo crear el runtime asíncrono: {e}
+Could not create the runtime: {e}	No se pudo crear el runtime: {e}
+Could not listen for Ctrl+C: {e}	No se pudo escuchar Ctrl+C: {e}
+Server name (Enter = CraftLink Server): 	Nombre del servidor (Enter = Servidor CraftLink): 
+World source	Origen del mundo
+P2P with {} established: {} · {}	P2P con {} establecida: {} · {}
+P2P with {}: connecting…{donde}	P2P con {}: conectando…{donde}
+P2P with {}: inactive{donde}	P2P con {}: inactiva{donde}
+PIN (optional)	PIN (opcional)
+PIN (optional, Enter = no PIN): 	PIN (opcional, Enter = sin PIN): 
+correct PIN	PIN correcto
+Room PIN	PIN de la sala
+Room PIN (optional)	PIN de sala (opcional)
+Room PIN (optional, Enter = no PIN): 	PIN de sala (opcional, Enter = sin PIN): 
+Wrong or missing PIN	PIN incorrecto o requerido
+Paste the Host code (CL-… or the ID): 	Pega el código del Host (CL-… o el ID): 
+Paste the Host code first	Pega primero el código del Host
+Paste and connect	Pegar y conectar
+Penalizes the relay so it is only used when there is no way to go direct.	Penaliza el relay para que sólo se use si no hay ninguna forma de ir directo.
+Ping: {}  |  ↓ {:.1} KB/s · ↑ {:.1} KB/s  |  {} MC conn.	Ping: {}  |  ↓ {:.1} KB/s · ↑ {:.1} KB/s  |  {} conex. MC
+Port	Puerto
+Local TCP port (Enter = 25565): 	Puerto TCP local (Enter = 25565): 
+Invalid port: {e}	Puerto no válido: {e}
+Send the CL-XXXX-XXXX-XXXX code however you like.	Pásale el código CL-XXXX-XXXX-XXXX por donde quieras.
+Give the code to your friend and leave CraftLink open while you play.	Pásale el código a tu amigo y deja CraftLink abierto mientras jugáis.
+Recalibrate route	Recalibrar ruta
+Log	Registro
+Log copied	Registro copiado
+SDR relay	Relay SDR
+Connection route	Ruta de conexión
+Connection route:	Ruta de conexión:
+Route locked: {}	Ruta fijada: {}
+Room protected with a PIN	Sala protegida con PIN
+Public room (no PIN)	Sala pública (sin PIN)
+Applied immediately: those already inside stay, new players need the new PIN.	Se aplica al momento: los que ya están dentro siguen, los nuevos necesitan el PIN nuevo.
+The world from \"Open to LAN\" will be detected	Se detectará el mundo de «Abrir en LAN»
+Lost the connection on vport {vport}	Se perdió la conexión del vport {vport}
+Select a mode:	Selecciona modo:
+Be Host	Ser Host
+CraftLink Server	Servidor CraftLink
+Manual server: enter the world port	Servidor manual: indica el puerto del mundo
+Session ended. You can close the window now.	Sesión terminada. Ya puedes cerrar la ventana.
+No connection to the Host	Sin conexión con el Host
+SmartRoute chose the SDR relay	SmartRoute eligió el relay SDR
+SmartRoute chose the direct route	SmartRoute eligió la ruta directa
+Direct Only · no relay	Solo Directo · sin relay
+Steam dropped a {bytes}-byte packet (code {codigo}).	Steam descartó un paquete de {bytes} bytes (código {codigo}).
+Steam negotiates the route and prefers a direct connection when possible.	Steam negocia la ruta y prefiere la conexión directa cuando es posible.
+Steam did not complete the anonymous logon within 60 s (blocked network?)	Steam no completó el logon anónimo en 60 s (¿red bloqueada?)
+Steam already chose the relay on its own	Steam ya eligió relay por su cuenta
+Steam: AnonGameServer {}	Steam: AnonGameServer {}
+Steam: AnonGameServer {}\n	Steam: AnonGameServer {}\n
+Suggestion: check your Internet connection and that steam_appid.txt (480) and steam_api64.dll are next to the .exe.	Sugerencia: verifica tu conexión a Internet y que steam_appid.txt (480) y steam_api64.dll estén junto al .exe.
+You were kicked from the room	Te expulsaron de la sala
+All traffic goes through Valve's network; useful if your network blocks P2P.	Todo el tráfico pasa por la red de Valve; útil si tu red bloquea el P2P.
+Total traffic: {:.2} MB	Tráfico total: {:.2} MB
+Your link to the Host	Tu enlace con el Host
+Your room is open	Tu sala está abierta
+Use `craftlink --cli` for console mode.	Usa `craftlink --cli` para el modo consola.
+Empty: anyone can join	Vacío: cualquiera puede entrar
+[Client] NOTICE: packet from your own SteamID ({}); dropped. The Host code cannot be this process's own.	[Cliente] AVISO: paquete de tu propio SteamID ({}); se descarta. El código del Host no puede ser el de este proceso.
+[Client] Access denied by the Host: {}	[Cliente] Acceso rechazado por el Host: {}
+[Client] Advertising the world on 224.0.2.60:4445 (it will show in Multiplayer)	[Cliente] Anunciando el mundo en 224.0.2.60:4445 (aparecerá en Multijugador)
+[Client] Switching the route to: {}	[Cliente] Cambiando la ruta a: {}
+[Client] Connection ConnID {conn_id} closed	[Cliente] Conexión ConnID {conn_id} cerrada
+[Client] External connection rejected: {addr}	[Cliente] Conexión externa rechazada: {addr}
+[Client] ConnID {conn_id}: the Host did not confirm the connection within {} s.	[Cliente] ConnID {conn_id}: el Host no confirmó la conexión en {} s.
+[Client] Local address: 127.0.0.1:{local_port}	[Cliente] Dirección local: 127.0.0.1:{local_port}
+[Client] The Host closed connection ConnID {conn_id}	[Cliente] El Host cerró la conexión ConnID {conn_id}
+[Client] The Host closed the session: close CraftLink and join again when they let you back in.	[Cliente] El Host cerró la sesión: cierra CraftLink y vuelve a entrar cuando te deje.
+[Client] The Host did not answer the greeting. Check that the Host window is still open and that the code is theirs.	[Cliente] El Host no contestó al saludo. Comprueba que la ventana del Host siga abierta y que el código sea el suyo.
+[Client] Join the world from the Minecraft list.	[Cliente] Entra al mundo desde la lista de Minecraft.
+[Client] Error accepting local connection: {e}	[Cliente] Error aceptando conexión local: {e}
+[Client] Host: {} ({})	[Cliente] Host: {} ({})
+[Client] Host MOTD: {text}	[Cliente] MOTD del Host: {text}
+[Client] Minecraft connected from {addr} (ConnID {conn_id})	[Cliente] Minecraft conectó desde {addr} (ConnID {conn_id})
+[Client] Could not advertise over UDP: {e}	[Cliente] No se pudo anunciar por UDP: {e}
+[Client] Could not create the announcement socket: {e}	[Cliente] No se pudo crear el socket de anuncio: {e}
+[Client] Local proxy listening on 127.0.0.1:{local_port} (and {ip}:{local_port})	[Cliente] Proxy local escuchando en 127.0.0.1:{local_port} (y {ip}:{local_port})
+[Client] Local proxy listening on port {local_port}	[Cliente] Proxy local escuchando en el puerto {local_port}
+[Client] Route: {como} — {}	[Cliente] Ruta: {como} — {}
+[Client] Route: {}	[Cliente] Ruta: {}
+[Client] Room with PIN: it will be sent to the Host in the greeting.	[Cliente] Sala con PIN: se enviará al Host al saludar.
+[Client] Measuring the route again…	[Cliente] Volviendo a medir la ruta…
+[Console] With the room open you can type `ayuda` (or `help`) to see the commands.	[Consola] Con la sala abierta puedes escribir `ayuda` para ver las órdenes.
+[Console] Invalid code: {e}	[Consola] Código no válido: {e}
+[Console] Current language: {} ({}). Available: {}.	[Consola] Idioma actual: {} ({}). Disponibles: {}.
+[Console] Language changed to {}.	[Consola] Idioma cambiado a {}.
+[Console] Unknown language: \"{}\". Available: {}.	[Consola] Idioma desconocido: «{}». Disponibles: {}.
+[Console] Mode \"{otro}\": use 1, 2, 3 or 4.	[Consola] Modo «{otro}»: usa 1, 2, 3 o 4.
+[Console] Unknown command: \"{linea}\" (type `help`).	[Consola] Orden desconocida: «{linea}» (escribe `ayuda`).
+[Console] kick <code> · block <code> · unblock · pin <text> · mode <1-4> · recalibrate · language <code>	[Consola] expulsar <código> · bloquear <código> · desbloquear · pin <texto> · modo <1-4> · recalibrar · idioma <código>
+[Host] NOTICE: packet from your own SteamID ({}); dropped.	[Host] AVISO: paquete de tu propio SteamID ({}); se descarta.
+[Host] Open your world in Minecraft with \"Open to LAN\".	[Host] Abre tu mundo en Minecraft con \"Abrir en LAN\".
+[Host] Connection ConnID {conn_id} closed	[Host] Conexión ConnID {conn_id} cerrada
+[Host] Port {puerto} is not responding yet. Open the Minecraft server on that port.	[Host] El puerto {puerto} no responde todavía. Abre el servidor de Minecraft en ese puerto.
+[Host] Listening for Minecraft announcements on 224.0.2.60:4445 ...	[Host] Escuchando anuncios de Minecraft en 224.0.2.60:4445 ...
+[Host] Waiting for players...	[Host] Esperando jugadores...
+[Host] Player authenticated: {} ({como})	[Host] Jugador autenticado: {} ({como})
+[Host] World updated: \"{}\" -> 127.0.0.1:{}	[Host] Mundo actualizado: \"{}\" -> 127.0.0.1:{}
+[Host] World ready: \"{}\" (127.0.0.1:{})	[Host] Mundo listo: \"{}\" (127.0.0.1:{})
+[Host] Could not open 127.0.0.1:{}: {e}	[Host] No se pudo abrir 127.0.0.1:{}: {e}
+[Host] Could not open Steam virtual port {vport}.	[Host] No se pudo abrir el puerto virtual {vport} de Steam.
+[Host] New ConnID {} connection from peer {}	[Host] Nueva conexión ConnID {} del peer {}
+[Host] Room PIN updated ({} digits). Those already inside stay connected.	[Host] PIN de sala actualizado ({} cifras). Los que ya están dentro siguen conectados.
+[Host] PIN disabled: the room is public again.	[Host] PIN desactivado: la sala vuelve a ser pública.
+[Host] Peer {} closed connection ConnID {}	[Host] Peer {} cerró la conexión ConnID {}
+[Host] Virtual port {vport} open ({}).	[Host] Puerto virtual {vport} abierto ({}).
+[Host] Route to {}: {} (vport {})	[Host] Ruta con {}: {} (vport {})
+[Host] Protected room: the PIN will be required to join.	[Host] Sala protegida: hará falta el PIN para entrar.
+[Host] Public room (no PIN).	[Host] Sala pública (sin PIN).
+[Host] Server up on port {puerto}: waiting for players.	[Host] Servidor activo en el puerto {puerto}: esperando jugadores.
+[Host] Manual server: \"{motd}\" -> 127.0.0.1:{puerto} (without waiting for the LAN announcement).	[Host] Servidor manual: \"{motd}\" -> 127.0.0.1:{puerto} (sin esperar el anuncio LAN).
+[Host] {cuantos} block(s) cleared.	[Host] {cuantos} bloqueo(s) retirado(s).
+[Host] {} blocked. They cannot rejoin until the session is closed.	[Host] {} bloqueado. No podrá volver a entrar hasta cerrar la sesión.
+[Host] {} kicked from the room.	[Host] {} expulsado de la sala.
+[Host] {} tried to join with a wrong PIN.	[Host] {} intentó entrar con un PIN incorrecto.
+[LAN] Error receiving multicast: {e}	[LAN] Error recibiendo multicast: {e}
+[LAN] World detected: \"{}\" -> 127.0.0.1:{}	[LAN] Mundo detectado: \"{}\" -> 127.0.0.1:{}
+[Route] Route on vport {vport} enabled: {motivo}	[Ruta] Activada la ruta del vport {vport}: {motivo}
+[Route] Blocks cleared: anyone is accepted again.	[Ruta] Bloqueos retirados: se vuelve a aceptar a cualquiera.
+[Route] Connecting to {} on vport {vport} ({})…	[Ruta] Conectando con {} por el vport {vport} ({})…
+[Route] Connection to {} closed (vport {vport}, {}).	[Ruta] Conexión con {} cerrada (vport {vport}, {}).
+[Route] Incoming connection from {} on vport {vport}.	[Ruta] Conexión entrante de {} por el vport {vport}.
+[Route] The vport {vport} connection did not respond within {} s.	[Ruta] La conexión del vport {vport} no respondió en {} s.
+[Route] Could not accept the connection from {} (code {}).	[Ruta] No se pudo aceptar la conexión de {} (código {}).
+[Route] Steam could not open the vport {vport} connection.	[Ruta] Steam no pudo abrir la conexión del vport {vport}.
+[Route] Steam rejected the connection to {} on vport {vport}.	[Ruta] Steam rechazó la conexión con {} en el vport {vport}.
+[SmartRoute] Direct (median {:.0} ms, jitter {:.1} ms, score {:.1}) vs SDR relay (median {:.0} ms, jitter {:.1} ms, score {:.1}) -> Winner: {}	[SmartRoute] Directa (mediana {:.0} ms, jitter {:.1} ms, score {:.1}) vs Relay SDR (mediana {:.0} ms, jitter {:.1} ms, score {:.1}) -> Ganadora: {}
+[SmartRoute] vport {otro} did not connect within {} s; keeping vport {vport_actual}.	[SmartRoute] El vport {otro} no conectó en {} s; se mantiene el vport {vport_actual}.
+[SmartRoute] vport {} did not answer any probe.	[SmartRoute] El vport {} no contestó a ninguna sonda.
+[SmartRoute] vport {} did not answer; keeping vport {vport_actual}.	[SmartRoute] El vport {} no contestó; se mantiene el vport {vport_actual}.
+[SmartRoute] The measured connection closed.	[SmartRoute] La conexión medida se cerró.
+[SmartRoute] The direct route is already going through the SDR relay (median {:.0} ms): skipping the comparison with vport 1.	[SmartRoute] La ruta directa ya va por relay SDR (mediana {:.0} ms): se omite la comparación con el vport 1.
+[SmartRoute] Measuring the route on vport {otro}…	[SmartRoute] Midiendo la ruta del vport {otro}…
+[SmartRoute] Measuring the route on vport {vport}…	[SmartRoute] Midiendo la ruta del vport {vport}…
+[SmartRoute] Could not open vport {otro}; keeping vport {vport_actual}.	[SmartRoute] No se pudo abrir el vport {otro}; se mantiene el vport {vport_actual}.
+[SmartRoute] Vport {}: median {:.0} ms, jitter {:.1} ms, score {:.1}. Opening vport {otro} to compare…	[SmartRoute] Vport {}: mediana {:.0} ms, jitter {:.1} ms, score {:.1}. Abriendo el vport {otro} para comparar…
+[Steam] Connection authentication: {}	[Steam] Autenticación de conexiones: {}
+[Steam] Embedded client copied from {}: {}	[Steam] Cliente embebido copiado desde {}: {}
+[Steam] Embedded client installed next to the executable: {}	[Steam] Cliente embebido instalado junto al ejecutable: {}
+[Steam] Embedded client installed: steamclient.so	[Steam] Cliente embebido instalado: steamclient.so
+[Steam] Downloading the official Valve client (~150 MB the first	[Steam] Descargando el cliente oficial de Valve (~150 MB la primera
+[Steam] Downloading steamclient.so from Valve's official CDN...	[Steam] Descargando steamclient.so del CDN oficial de Valve...
+[Steam] The send buffer is overwhelmed ({} MiB pending); closing the connection to avoid corrupting the tunnel.	[Steam] El búfer de envío no da abasto ({} MiB en espera); se cierra la conexión para no corromper el túnel.
+[Steam] The downloaded package did not contain steamcmd.exe.	[Steam] El paquete descargado no traía steamcmd.exe.
+[Steam] The download did not leave the expected libraries.	[Steam] La descarga no dejó las librerías esperadas.
+[Steam] The sockets interface is not available.	[Steam] La interfaz de sockets no está disponible.
+[Steam] No Steam installation to copy the library from.	[Steam] No hay Steam instalado del que copiar la librería.
+[Steam] No Steam installation to copy the libraries from.	[Steam] No hay Steam instalado del que copiar las librerías.
+[Steam] Could not enlarge a network buffer ({clave:?}).	[Steam] No se pudo ampliar un búfer de red ({clave:?}).
+[Steam] Could not create the temporary folder {}	[Steam] No se pudo crear la carpeta temporal {}
+[Steam] Could not download {STEAMCMD_URL}	[Steam] No se pudo descargar {STEAMCMD_URL}
+[Steam] Could not extract the downloaded package (is tar missing?).	[Steam] No se pudo extraer el paquete descargado (¿falta tar?).
+[Steam] Could not allow unauthenticated traffic.	[Steam] No se pudo permitir el tráfico sin autenticación.
+[Steam] Could not relaunch with LD_LIBRARY_PATH: {e}	[Steam] No se pudo recargar con LD_LIBRARY_PATH: {e}
+[Steam] Relay network (SDR): {texto}	[Steam] Red de relays (SDR): {texto}
+[Steam] Relay network (SDR): {}	[Steam] Red de relays (SDR): {}
+[Steam] It is about 35 MB and only happens the first time.	[Steam] Son unos 35 MB y sólo pasa la primera vez.
+[Steam] time, only when Steam is not installed). It may take a minute.	[Steam] vez, sólo cuando no hay Steam). Puede tardar un minuto.
+[Steam] {e}	[Steam] {e}
+[Steam] {msg}	[Steam] {msg}
+[Window] Host mode	[Ventana] Modo Host
+[Window] Joining {codigo}	[Ventana] Unirse a {codigo}
+previously available	antes disponible
+connecting to the relay network…	conectando con la red de relays.
+unknown	desconocido
+the Host blocked you	el Host te bloqueó
+the Host kicked you from the room	el Host te expulsó de la sala
+the code is empty	el código está vacío
+the Steam thread stopped	el hilo de Steam se detuvo
+the LAN listener stopped	el listener LAN se detuvo
+Valve's manifest does not contain the bins_sdk_ubuntu12 package	el manifiesto de Valve no trae el paquete bins_sdk_ubuntu12
+the package is not a valid ZIP: {e}	el paquete no es un ZIP válido: {e}
+the package does not contain linux64/steamclient.so: {e}	el paquete no trae linux64/steamclient.so: {e}
+port {puerto} does not exist (1-65535)	el puerto {puerto} no existe (1-65535)
+enter a connection code	escribe un código de conexión
+enter a TCP port	escribe un puerto TCP
+that code does not fit in a SteamID	ese código no cabe en un SteamID
+that code is not from a CraftLink anonymous GameServer	ese código no es de un GameServer anónimo de CraftLink
+waiting for its turn…	esperando turno.
+console read cancelled: {e}	lectura de consola cancelada: {e}
+ready	lista
+reason {otro}	motivo {otro}
+unavailable	no disponible
+no LAN world was detected in 10 minutes	no se detectó ningún mundo LAN en 10 minutos
+could not open the downloaded package: {e}	no se pudo abrir el paquete descargado: {e}
+could not open the window: {e}	no se pudo abrir la ventana: {e}
+could not create the Steam thread	no se pudo crear el hilo de Steam
+could not create the core thread	no se pudo crear el hilo del núcleo
+could not download {url}	no se pudo descargar {url}
+could not run curl (is it installed?): {e}	no se pudo ejecutar curl (¿está instalado?): {e}
+could not write steamclient.so: {e}	no se pudo escribir steamclient.so: {e}
+could not extract steamclient.so: {e}	no se pudo extraer steamclient.so: {e}
+could not start the anonymous GameServer (AppID {APP_ID}): {e}	no se pudo iniciar el GameServer anónimo (AppID {APP_ID}): {e}
+could not read Valve's manifest: {e}	no se pudo leer el manifiesto de Valve: {e}
+could not reserve a local UDP port: {e}	no se pudo reservar un puerto UDP local: {e}
+cannot try	no se puede intentar
+invalid option: \"{other}\" (use 1 or 2)	opción no válida: \"{other}\" (usa 1 o 2)
+prefers the direct route	prefiere ruta directa
+retrying…	reintentando.
+direct route	ruta directa
+public room	sala pública
+no connection	sin conexión
+not started	sin empezar
+SDR relay only	sólo relay SDR
+{} · ↓ {:.1} ↑ {:.1} KB/s · {} MC · {:.2} MB	{} · ↓ {:.1} ↑ {:.1} KB/s · {} MC · {:.2} MB
+\"Direct Connection\" in Minecraft	«Conexión directa» en Minecraft
+· drag the top edge to enlarge it	· arrastra el borde superior para ampliarlo
+· {} blocked	· {} bloqueado(s)
+⚡ Automatic	⚡ Automático
+⚡ Steam Automatic (Prefer Direct)	⚡ Automático Steam (Priorizar Directo)
+🎮 Join a world	🎮 Unirme a un mundo
+🏠 Open my world	🏠 Abrir mi mundo
+📡 Open to LAN	📡 Abrir en LAN
+📡 World detected through \"Open to LAN\"	📡 Mundo detectado por «Abrir en LAN»
+🔒 Access denied: the Host requires a valid PIN	🔒 Acceso rechazado: el Host requiere un PIN válido
+🔵 Force Relay (Valve SDR)	🔵 Forzar Relay (Valve SDR)
+🔵 Force relay	🔵 Forzar relay
+🔵 SDR relay	🔵 Relay SDR
+🔵 SDR relay (POP: {pop})	🔵 Relay SDR (POP: {pop})
+🖥️ Fixed port	🖥️ Puerto fijo
+🖥️ Server at 127.0.0.1:{} · \"{}\"	🖥️ Servidor en 127.0.0.1:{} · «{}»
+🟡 Port {puerto} configured (make sure the server is running)	🟡 Puerto {puerto} configurado (asegúrate de tener el servidor abierto)
+🟡 Port {} configured (make sure the server is running)	🟡 Puerto {} configurado (asegúrate de tener el servidor abierto)
+🟢 Direct P2P	🟢 Directa P2P
+🟢 Server up on port {puerto} — waiting for players	🟢 Servidor activo en puerto {puerto} — esperando jugadores
+🟢 Direct Only (No Relay)	🟢 Solo Directo (Sin Relay)
+🟢 Direct only	🟢 Solo directo
+🟢 direct	🟢 directa
+🧠 Smart	🧠 Inteligente
+🧠 Smart (Direct vs Relay Benchmark)	🧠 Inteligente (Benchmark Directo vs Relay)
+[error] {linea}	[error] {linea}
+ (via Steam)	 (Vía Steam)
+LAN World	Mundo LAN
+Host's world	Mundo del Host
+Could not use the data folder {}: {e}	No se pudo usar la carpeta de datos {}: {e}
+Steam did not assign an anonymous GameServer within {} s. Check your Internet connection and that the UDP query port is not blocked.	Steam no asignó un GameServer anónimo en {} s. Comprueba la conexión a Internet y que el puerto UDP de consultas no esté bloqueado.

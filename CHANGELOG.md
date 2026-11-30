@@ -4,9 +4,36 @@ Todos los cambios relevantes de CraftLink. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
-## [No publicado]
+## [0.4.0] - 2026-11-30
 
-- Nada por ahora.
+### Añadido
+
+- Interfaz, registro y consola en **dos idiomas** (inglés y español),
+  cambiables en caliente desde el menú del globo de la cabecera o con
+  `idioma <código>` / `language <code>` en la consola. No hace falta reiniciar
+  ni perder la sesión de Minecraft.
+- Elección de idioma al arrancar: `--lang xx` / `--idioma xx`, la variable
+  `CRAFTLINK_IDIOMA`, la línea `idioma=` de `craftlink.cfg` o, si no hay nada,
+  el idioma del sistema (inglés cuando no se reconoce). La elección hecha en la
+  ventana o en la consola se guarda en `craftlink.cfg`.
+- `locales/README.md` con el formato del catálogo y los pasos para añadir un
+  idioma nuevo.
+- Comandos de consola en inglés (`kick`, `block`, `unblock`, `mode`,
+  `recalibrate`, `language`) además de los españoles.
+- README en inglés por defecto y [`README.es.md`](README.es.md) en español, con
+  enlace cruzado.
+
+### Cambiado
+
+- Los textos visibles del código pasan a **inglés** como idioma de origen; el
+  español vive en `locales/es.tsv`. Una traducción que falte cae al texto
+  original: nunca deja la interfaz a medias.
+- Las plantillas de `emit!`/`emit_err!` sin huecos también se traducen (antes
+  sólo se traducían las que llevaban datos).
+- Los dos motivos que viajan por la red (`TEXTO_EXPULSADO` y
+  `TEXTO_BLOQUEADO`) siguen en español, porque forman parte del protocolo, y se
+  traducen sólo al mostrarlos.
+- `Cargo.toml` pasa a describir el proyecto en inglés, como el README.
 
 ## [0.3.1] — 2026-11-29
 
