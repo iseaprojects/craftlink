@@ -102,7 +102,7 @@ jobs:
           cat SHA256SUMS.txt
 
       - name: Crear el release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: CraftLink ${{ github.ref_name }}
           generate_release_notes: true
