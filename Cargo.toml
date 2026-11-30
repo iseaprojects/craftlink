@@ -13,7 +13,7 @@ steamworks = "0.13"
 # (los wrappers del crate esconden los flags de ruta), se declara aquí con la
 # misma versión exacta que usa `steamworks` para que sea el mismo crate.
 steamworks-sys = "=0.13.0"
-socket2 = "0.5"
+socket2 = "0.6"
 eframe = "0.37.0"
 raw-window-handle = "0.6"
 # Lectura del portapapeles para el botón «Pegar y conectar». egui sólo sabe
