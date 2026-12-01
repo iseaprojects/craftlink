@@ -6,6 +6,34 @@ Todos los cambios relevantes de CraftLink. El formato sigue
 
 **Read this in [English](CHANGELOG.md).**
 
+## [0.6.0] - 2026-12-01
+
+### Añadido
+
+- `--help` (`-h`, `--ayuda`) y `--version` (`-V`): el binario explica sus
+  opciones y variables de entorno sin tocar Steam ni abrir la ventana.
+- `--check-updates`: una petición a la API pública de GitHub, sin cuenta ni
+  token, que dice si hay una versión más nueva.
+- Comprobación automática de actualizaciones: como mucho una vez al día, en un
+  hilo aparte, la ventana lee la etiqueta de la última release y muestra un
+  aviso discreto con un botón **Descargar** que abre la página de la release.
+  `CRAFTLINK_NO_UPDATE=1` la desactiva.
+- El `.exe` lleva el icono de CraftLink y los datos de versión, así que el
+  Explorador, la barra de tareas y Alt+Tab dejan de enseñar un binario genérico.
+- Los paquetes de Linux incluyen el `.desktop` y el icono de 256×256; el
+  AppImage también lo instala en `usr/share/icons/hicolor`.
+
+### Cambiado
+
+- El flujo de release exige `fmt --check`, `clippy -D warnings` y las pruebas
+  antes de empaquetar, y la etiqueta tiene que coincidir con `Cargo.toml` o no
+  se publica nada.
+- Al reutilizar el cliente de Steam se resuelve primero el origen, así que un
+  `steamclient.so -> linux64/steamclient.so` relativo (o una carpeta de Steam
+  que sea un enlace) se enlaza bien. Un enlace roto de un intento anterior se
+  reemplaza en vez de bloquear la instalación. El orden
+  enlace duro → enlace simbólico → copia no cambia.
+
 ## [0.5.2] - 2026-12-01
 
 ### Añadido

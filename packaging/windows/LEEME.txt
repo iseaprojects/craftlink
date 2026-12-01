@@ -1,4 +1,4 @@
-CraftLink 0.5.2 - Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
+CraftLink 0.6.0 - Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
 =====================================================================
 
 QUÉ ES
@@ -11,6 +11,15 @@ ni Hamachi/ZeroTier.
 NO hace falta cuenta de Steam y NO hace falta tener Steam abierto: CraftLink
 arranca como "game server anónimo" y Valve le da su propia identidad.
 
+
+NOVEDADES DE LA 0.6.0
+---------------------
+* El .exe ya lleva el icono de CraftLink (Explorador, barra de tareas y
+  Alt+Tab) en vez del genérico de Windows.
+* La ventana pregunta a GitHub como mucho una vez al día si hay una release
+  más nueva y, si la hay, enseña un aviso pequeño con un botón [Descargar].
+  No se instala nada por detrás.
+* Opciones nuevas de línea de órdenes: --help, --version y --check-updates.
 
 NOVEDADES DE LA 0.5.2
 ---------------------
@@ -116,9 +125,24 @@ DOS MODOS: VENTANA Y CONSOLA
                                           registro en una terminal o lanzarlo
                                           desde un script.
 * CraftLink.cmd                        -> hace justo eso: abre la consola.
+* craftlink.exe --help                 -> opciones y variables de entorno.
+* craftlink.exe --version              -> muestra la versión.
+* craftlink.exe --check-updates        -> pregunta a GitHub por la última
+                                          release.
 
 Al abrir la ventana no aparece ninguna consola negra. La ventana y la consola
 hacen exactamente lo mismo; elige la que te resulte cómoda.
+
+
+ACTUALIZACIONES
+---------------
+Al abrir la ventana, CraftLink pregunta a GitHub por la última release
+publicada como mucho una vez al día: una petición, sin cuenta ni token. Si hay
+algo más nuevo enseña un aviso pequeño con un botón [Descargar] que abre la
+página de la release en el navegador; no se instala ni se reemplaza nada
+automáticamente. Desde una terminal, craftlink.exe --check-updates hace lo
+mismo. Con CRAFTLINK_NO_UPDATE=1 se omite la comprobación automática. Sin curl
+o sin conexión, el programa arranca igual y no dice nada.
 
 
 IDIOMAS

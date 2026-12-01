@@ -1,6 +1,6 @@
 # CraftLink architecture
 
-Technical document of how CraftLink 0.5.2 is built: processes, threads,
+Technical document of how CraftLink 0.6.0 is built: processes, threads,
 protocol, transport, routes and telemetry. It is meant for whoever is going to
 touch the code, not for whoever just wants to play (for that, see
 [`../README.md`](../README.md)).
@@ -30,12 +30,19 @@ program is organised in layers:
 | Window | `src/gui.rs` | `eframe`/`egui`: paints the state and sends orders; it does not touch the network. |
 | Modes | `src/host.rs`, `src/guest.rs`, `src/app.rs` | Host/Guest sessions and the bridge to the window. |
 | Application | `src/protocol.rs`, `src/lan.rs`, `src/state.rs`, `src/config.rs` | Packets and codes, LAN announcement, shared state and constants. |
-| Startup | `src/steam.rs`, `src/console.rs`, `src/cli.rs` | Steam client, console and `--cli` mode. |
+| Startup | `src/steam.rs`, `src/console.rs`, `src/cli.rs`, `src/update.rs` | Steam client, console, `--cli` mode and the GitHub release check. |
 | Transport | `src/sockets.rs` | `ISteamNetworkingSockets`: two virtual ports, route measurement, buffers, retry queue and link telemetry. |
 
 The application layer **does not talk to Steam directly**: it sends `SteamCmd`
 and receives `SteamEvent` over channels. That lets the window, the proxy and the
 transport live on different threads without sharing mutable state.
+
+When the embedded Steam client is taken from an installed Steam, the files are
+placed **hardlink → symlink → copy**. The source is canonicalised first: a
+relative `steamclient.so -> linux64/steamclient.so` or a `~/.steam/steam` that
+is itself a symlink would otherwise leave a dangling link in the program's
+folder. A broken destination left by an earlier attempt is removed before
+trying again.
 
 ## 2. Threads and channels
 
@@ -64,6 +71,10 @@ transport live on different threads without sharing mutable state.
   `Expulsar`, `Bloquear`… One-off orders from the UI.
 - **`SteamEvent`**: `Enlace` (route/metrics of a peer), `Log`, `Codigo`,
   `Fase`… The UI does not poll Steam: it consumes events.
+- **Update thread**: one detached thread at startup, only in window mode. It
+  asks GitHub for the latest release tag, compares it with `CARGO_PKG_VERSION`
+  and, if it is newer, leaves a `Actualizacion` in a `Mutex<Option<…>>` that the
+  window reads when painting. No UI code waits for it.
 - **`ESTADO_UI`**: `Mutex` with the phase, the code, the peer rows and the guest
   telemetry, already as text. The window only reads and paints.
 
@@ -231,6 +242,22 @@ connection.
   instead of the old route (which made the change look ineffective). The notice
   disappears when the published route matches the requested one, or after 8 s.
 
+### Update check
+
+- `src/update.rs` performs one `curl` request to
+  `api.github.com/repos/iseaprojects/craftlink/releases/latest`: public
+  endpoint, no token, 8 s timeout. If `curl` is missing or the network is down,
+  the result is `SinConexion` and nothing is shown.
+- At most once every 24 h: the timestamp is stored as
+  `actualizacion_comprobada=` in `craftlink.cfg`. `CRAFTLINK_NO_UPDATE=1`
+  disables it; `--check-updates` forces one check synchronously and exits.
+- Only the `tag_name` field is read. Semantic triples are compared numerically
+  and pre-release suffixes are ignored. The banner links to
+  `.../releases/tag/<tag>` and opens it with egui's `open_url`.
+- Nothing is downloaded or replaced automatically: self-replacement of a running
+  binary is what breaks antivirus heuristics, permissions and half-written
+  executables, so the feature stays a notification.
+
 ## 10. Short room code
 
 An `AnonGameServer` SteamID has 12 fixed bits (public universe + type) and
@@ -261,6 +288,10 @@ changes on every run, the code is neither saved nor reused.
   what makes the tool “double-click and play”.
 - **One window and one binary**: `--cli` mode reuses exactly the same core, so
   any new feature shows up in both.
+- **Notify, don't self-replace**: an updater that overwrites the running `.exe`
+  needs to rename a locked file on Windows, asks for permissions on Linux and
+  can leave a half-copied binary if the download dies. The check is one HTTPS
+  request a day and the download stays a human decision in the browser.
 
 ## 12. Languages
 
@@ -291,10 +322,10 @@ the second column and registering it in `IDIOMAS` (see
 
 ## 13. Tests
 
-- `cargo test`: 41 tests for the protocol (round trip, short packets), LAN
-  announcement parsing, short codes, PIN, ports, route scoring and the language
-  engine (catalogue coverage, placeholders, duplicate keys and language
-  switching).
+- `cargo test`: 44 tests for the protocol (round trip, short packets), LAN
+  announcement parsing, short codes, PIN, ports, route scoring, Steam file
+  linking, version comparison and the language engine (catalogue coverage,
+  placeholders, duplicate keys and language switching).
 
 - `descarga_steamcmd` is marked `#[ignore]` because it downloads ~15 MB; run it
   by hand with `cargo test -- --ignored`.

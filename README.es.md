@@ -91,6 +91,7 @@ ni permisos de administrador.
 | **Métricas reales** | Ping de ida y vuelta cada 2 s, bajada/subida del último segundo y tráfico acumulado, medidos sobre el túnel. |
 | **Dos formas de abrir el mundo** | Detectando «Abrir en LAN» (automático) o apuntando a un servidor dedicado / puerto manual (`127.0.0.1:25565`). |
 | **Ventana y consola** | Interfaz gráfica en egui/eframe o el modo clásico `--cli`, con las mismas funciones. |
+| **Aviso de versión** | Una petición anónima al día a GitHub; si hay una release más nueva, un aviso discreto enlaza a ella. |
 | **Inglés y español** | Interfaz, registro y consola traducidos en caliente, sin reiniciar la sesión. |
 
 ## Ruta de conexión
@@ -180,6 +181,27 @@ recalibrar            vuelve a medir la ruta
 idioma <código>       cambia el idioma (es, en)
 ayuda                 recuerda esta lista
 ```
+
+## Línea de órdenes
+
+```text
+craftlink                  abre la ventana
+craftlink --cli            modo consola
+craftlink --help           opciones, variables de entorno y aviso de versión
+craftlink --version        muestra la versión
+craftlink --check-updates  pregunta a GitHub por la última release y sale
+```
+
+`--lang es` (o `--idioma es`) fuerza el idioma de esa ejecución.
+
+## Actualizaciones
+
+CraftLink pregunta a GitHub por la última release publicada como mucho una vez
+al día: una petición HTTPS, sin cuenta ni token. Si hay algo más nuevo, la
+ventana enseña un aviso pequeño con un botón **Descargar** que abre la página de
+la release; no se instala ni se reemplaza nada por detrás. `--check-updates`
+hace lo mismo desde una terminal y `CRAFTLINK_NO_UPDATE=1` desactiva la
+comprobación automática. Sin `curl` o sin conexión, el programa arranca igual.
 
 ## Idiomas
 
@@ -303,10 +325,11 @@ src/
   gui.rs         Ventana egui (sólo pinta)
   sockets.rs     Transporte SDR: dos vports, SmartRoute, búferes y cola de reintento
   i18n.rs        Motor de traducciones, detección de idioma y cambio en caliente
+  update.rs      Última release de GitHub (una petición al día, en segundo plano)
   bin/gsprobe.rs Sonda de laboratorio: ¿hablan dos GameServer anónimos por P2P?
 locales/
   es.tsv         Traducción al español (los textos de origen son ingleses)
-build.rs         Copia la biblioteca de Steam junto al ejecutable al compilar
+build.rs         Copia la biblioteca de Steam y compila el icono de Windows
 AGENTS.md        Reglas para agentes de IA: invariantes, comandos y mapa
 docs/
   ARCHITECTURE.md  Hilos, protocolo, rutas, métricas y decisiones
@@ -320,7 +343,7 @@ scripts/         Empaquetado para Windows y Linux
 
 ## Estado y limitaciones
 
-- Versión **0.5.2**, en desarrollo activo. Ver
+- Versión **0.6.0**, en desarrollo activo. Ver
   [`CHANGELOG.es.md`](CHANGELOG.es.md).
 - Windows x64 y Linux x86-64. macOS no está soportado (Steam SDR sí existe,
   pero no se prueba).

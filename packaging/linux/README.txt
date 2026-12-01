@@ -1,4 +1,4 @@
-CraftLink 0.5.2 - Minecraft LAN over the Internet (Steam P2P, no TUN/TAP)
+CraftLink 0.6.0 - Minecraft LAN over the Internet (Steam P2P, no TUN/TAP)
 =========================================================================
 
 WHAT IT IS
@@ -12,6 +12,15 @@ CraftLink starts as an "anonymous game server" and Valve gives it its own
 identity.
 
 The Spanish manual is LEEME.txt, in this same folder.
+
+WHAT'S NEW IN 0.6.0
+-------------------
+* The packages ship the .desktop file and the 256x256 icon; the AppImage also
+  installs it under usr/share/icons/hicolor.
+* The window checks GitHub at most once a day for a newer release and, if
+  there is one, shows a small banner with a [Download] button. Nothing is
+  installed behind your back.
+* New command-line flags: --help, --version and --check-updates.
 
 WHAT'S NEW IN 0.5.2
 -------------------
@@ -108,9 +117,22 @@ TWO MODES: WINDOW AND CONSOLE
 * ./craftlink            -> opens the window (the usual thing).
 * ./craftlink --cli      -> classic console mode, to watch the log in a
                            terminal or launch it from a script.
+* ./craftlink --help     -> flags and environment variables.
+* ./craftlink --version  -> prints the version.
+* ./craftlink --check-updates -> asks GitHub for the latest release.
 
 The window and the console do exactly the same; pick whichever you find
 comfortable.
+
+UPDATES
+-------
+When the window opens, CraftLink asks GitHub for the latest published release
+at most once a day: one request, no account and no token. If there is
+something newer it shows a small banner with a [Download] button that opens
+the release page in your browser; nothing is installed or replaced
+automatically. From a terminal, ./craftlink --check-updates does the same.
+Set CRAFTLINK_NO_UPDATE=1 to skip the automatic check. Without curl or a
+connection, the program starts as usual and says nothing.
 
 LANGUAGES
 ---------

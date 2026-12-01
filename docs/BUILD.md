@@ -1,6 +1,6 @@
 # Building and packaging
 
-CraftLink 0.5.2 is built with **stable** Rust on Windows and Linux x86-64. You
+CraftLink 0.6.0 is built with **stable** Rust on Windows and Linux x86-64. You
 do not need to download the Steam SDK: the `steamworks-sys` crate ships the
 *redistributable* libraries and its build script copies them to `OUT_DIR`.
 
@@ -9,7 +9,8 @@ do not need to download the Steam SDK: the `steamworks-sys` crate ships the
 ### Common
 
 - Stable Rust (the repo includes `rust-toolchain.toml`; `rustup` installs it
-  automatically). `steamworks-sys` requires 1.80 or newer.
+  automatically). The crates require 1.80 or newer and `Cargo.toml` declares
+  `rust-version = "1.82"` (the code uses `Option::is_none_or`).
 - Git.
 - 4 GB of free RAM for LTO linking (CraftLink uses `lto = "thin"` and
   `codegen-units = 1`).
@@ -44,6 +45,12 @@ On a machine with little CPU headroom (laptop, shared box):
 CARGO_BUILD_JOBS=4 cargo build --release -j 4
 ```
 
+On Windows, `build.rs` also compiles `packaging/windows/craftlink.ico` into the
+`.exe` (through `winresource` and the resource compiler that comes with the
+Build Tools), so Explorer, the taskbar and Alt+Tab show the CraftLink icon and
+its version metadata. On Linux the icon is set by the window itself and shipped
+in the packages.
+
 ## Quality gates
 
 ```bash
@@ -53,7 +60,7 @@ cargo test
 ```
 
 These are the same three checks CI runs on every *push*
-(`.github/workflows/ci.yml`). The 41 tests do not touch the network; the only
+(`.github/workflows/ci.yml`). The 44 tests do not touch the network; the only
 one that downloads anything (`descarga_steamcmd`) is marked `#[ignore]` and is
 run by hand:
 
@@ -66,6 +73,9 @@ cargo test -- --ignored
 ```bash
 cargo run --release            # window
 cargo run --release -- --cli   # console
+cargo run --release -- --help
+cargo run --release -- --version
+cargo run --release -- --check-updates
 ```
 
 On Windows, `steam_api64.dll` must be next to the `.exe`. The repo's `build.rs`
@@ -124,6 +134,9 @@ dist/linux/CraftLink-<version>-x86_64.AppImage
 ```
 
 - The version is read from `Cargo.toml`, as on Windows.
+- The tarball also carries `craftlink.desktop` and the 256×256 icon under
+  `share/icons/hicolor/`; the AppImage adds `.DirIcon` and the same hicolor
+  path so the desktop environment can find the icon.
 - `libsteam_api.so` is found in the Cargo registry, inside the `steamworks-sys`
   crate; there is no need to copy it by hand.
 - The AppImage tries to include `steamclient.so` (~35 MB). Search order:
@@ -140,13 +153,17 @@ Useful variables: `CARGO_TARGET_DIR` (for example, to build outside the repo),
 - `ci.yml`: on every *push* to `main`, *pull request* or manual run, it runs
   `fmt`, `clippy` and `test` on Windows and Linux, and builds in release mode.
 - `release.yml`: when a `v*` tag is pushed (or manually with
-  `workflow_dispatch`) it builds both packages, computes `SHA256SUMS.txt` and
-  publishes a *release* with the ZIP, the tarball and the AppImage. The release
-  notes come from the matching section of [`CHANGELOG.md`](../CHANGELOG.md).
+  `workflow_dispatch`), a `quality` job runs `fmt --check`,
+  `clippy -D warnings` and the tests **before** either package is built. On a
+  tag it also checks that the tag matches `Cargo.toml`; if it does not,
+  packaging and publishing never start. Then it builds both packages, computes
+  `SHA256SUMS.txt` and publishes a *release* with the ZIP, the tarball and the
+  AppImage. The release notes come from the matching section of
+  [`CHANGELOG.md`](../CHANGELOG.md).
 
 ```bash
-git tag v0.5.2
-git push origin v0.5.2
+git tag v0.6.0
+git push origin v0.6.0
 ```
 
 ## Common problems

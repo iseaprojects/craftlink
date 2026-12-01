@@ -43,7 +43,9 @@ normal user is wrong, even if it is technically better.
    laptops.
 9. **Dependencies stay short.** `tokio`, `steamworks`, `steamworks-sys`
    (pinned `=0.13.0`), `eframe`, `raw-window-handle`, `socket2`, `arboard`,
-   `zip` (Unix only). Adding one needs a justification in the PR.
+   `zip` (Unix only). `winresource` is build-only: it compiles the `.ico` into
+   the Windows `.exe` and never enters the binary. Adding one needs a
+   justification in the PR.
 10. **`Cargo.lock` is committed.** `rust-toolchain.toml` pins stable;
     `steamworks-sys` needs Rust 1.80+.
 
@@ -82,6 +84,7 @@ src/gui.rs         egui window (paint only)
 src/console.rs     banner + console commands
 src/cli.rs         --cli mode
 src/i18n.rs        translation engine + coverage tests
+src/update.rs      latest GitHub release check (one curl request a day)
 src/tests.rs       unit tests for protocol and both modes
 src/bin/gsprobe.rs lab probe, not shipped logic
 locales/es.tsv     Spanish catalogue (English is the source)
@@ -107,9 +110,12 @@ cargo test
 cargo test <name>
 cargo test -- --ignored
 
-# Run it (the only flags are --cli and --lang/--idioma)
+# Run it (flags: --cli, --lang/--idioma, --help, --version, --check-updates)
 cargo run -- --cli              # console mode
 cargo run -- --lang es          # force a language
+cargo run -- --help             # flags and environment variables
+cargo run -- --version
+cargo run -- --check-updates    # one GitHub request, then exit
 
 # Packaging (reads the version from Cargo.toml, writes only to dist/)
 pwsh -File scripts/empaquetar-windows.ps1

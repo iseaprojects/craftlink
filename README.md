@@ -92,6 +92,7 @@ account, no open ports, no admin rights.
 | **Real metrics** | Round-trip ping every 2 s, last-second down/up rate and total traffic, measured on the tunnel itself. |
 | **Two ways to open the world** | By detecting “Open to LAN” (automatic) or by pointing at a dedicated server / manual port (`127.0.0.1:25565`). |
 | **Window and console** | An egui/eframe GUI or the classic `--cli` mode, with the same features. |
+| **Update check** | One anonymous request a day to GitHub; when there is a newer release, a discreet banner links to it. |
 | **English and Spanish** | Interface, log and console translated on the fly, switchable without restarting the session. |
 
 ## Connection routes
@@ -179,6 +180,27 @@ recalibrate        measures the route again
 language <code>    switches the language (es, en)
 help               prints this list
 ```
+
+## Command line
+
+```text
+craftlink                  opens the window
+craftlink --cli            console mode
+craftlink --help           flags, environment variables and update check
+craftlink --version        prints the version
+craftlink --check-updates  asks GitHub for the latest release and exits
+```
+
+`--lang es` (or `--idioma es`) forces the language for that run.
+
+## Updates
+
+CraftLink asks GitHub for the latest published release at most once a day: one
+HTTPS request, no account and no token. When there is something newer, the
+window shows a small banner with a **Download** button that opens the release
+page; nothing is installed or replaced behind your back. `--check-updates` does
+the same from a terminal, and `CRAFTLINK_NO_UPDATE=1` turns the automatic check
+off. Without `curl` or a connection, the program just starts as usual.
 
 ## Languages
 
@@ -299,10 +321,11 @@ src/
   gui.rs         egui window (it only paints)
   sockets.rs     SDR transport: two vports, SmartRoute, buffers and retry queue
   i18n.rs        Translation engine, language detection and CLI/GUI switching
+  update.rs      Latest GitHub release check (one request a day, background thread)
   bin/gsprobe.rs Lab probe: do two anonymous GameServers talk over P2P?
 locales/
   es.tsv         Spanish translation (the source strings are English)
-build.rs         Copies the Steam library next to the executable at build time
+build.rs         Copies the Steam library and compiles the Windows icon
 AGENTS.md        Rules for AI agents: invariants, commands and file map
 docs/
   ARCHITECTURE.md  Threads, protocol, routes, metrics and decisions
@@ -316,7 +339,7 @@ scripts/         Windows and Linux packaging
 
 ## Status and limitations
 
-- Version **0.5.2**, under active development. See [`CHANGELOG.md`](CHANGELOG.md).
+- Version **0.6.0**, under active development. See [`CHANGELOG.md`](CHANGELOG.md).
 - Windows x64 and Linux x86-64. macOS is not supported (Steam SDR exists there,
   but it is untested).
 - Minecraft **Java Edition** only. Bedrock uses UDP/RakNet, which the tunnel
