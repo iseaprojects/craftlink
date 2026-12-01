@@ -1,4 +1,4 @@
-CraftLink 0.4.1 — Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
+CraftLink 0.4.2 — Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
 =====================================================================
 
 QUÉ ES
@@ -10,6 +10,14 @@ ni Hamachi/ZeroTier.
 
 NO hace falta cuenta de Steam y NO hace falta tener Steam abierto: CraftLink
 arranca como "game server anónimo" y Valve le da su propia identidad.
+
+
+NOVEDADES DE LA 0.4.2
+---------------------
+* Las tres DLL del cliente de Steam se enlazan junto al ejecutable en vez de
+  copiarse: no ocupan espacio dos veces y, si Steam se desinstala, siguen
+  funcionando. Sólo se copian si el volumen no admite enlaces (otra unidad,
+  FAT32, un recurso de red).
 
 
 NOVEDADES DE LA 0.4.1
@@ -102,8 +110,9 @@ REQUISITOS
 * Minecraft Java Edition en el mismo PC donde ejecutas CraftLink.
 * Salida a Internet por UDP (Steam negocia relay si la conexión directa no
   es posible).
-* Si tienes Steam instalado, CraftLink usa sus librerías (las copia junto al
-  ejecutable la primera vez) y no descarga nada.
+* Si tienes Steam instalado, CraftLink usa sus librerías (las enlaza junto al
+  ejecutable la primera vez; si el volumen no lo permite, las copia) y no
+  descarga nada.
 * Si no lo tienes, se descarga `steamclient.so` (unos 35 MB) del CDN oficial
   de Valve la primera vez, y ya no vuelve a pedirlo. No instala nada en el
   sistema: sólo deja ese archivo junto al ejecutable.
@@ -502,9 +511,9 @@ craftlink              (sólo tarball) Programa. --cli = consola.
 libsteam_api.so        (sólo tarball) SDK de Steam para Linux.
 LEEME.txt              Este archivo.
 
-`steamclient.so` no viene en el tarball: CraftLink lo copia de tu Steam si lo
-tienes instalado o lo descarga del CDN de Valve la primera vez, y lo deja en
-esta misma carpeta. En el AppImage sí va dentro, en usr/bin.
+`steamclient.so` no viene en el tarball: CraftLink lo enlaza (o lo copia) de
+tu Steam si lo tienes instalado, o lo descarga del CDN de Valve la primera vez,
+y lo deja en esta misma carpeta. En el AppImage sí va dentro, en usr/bin.
 
 En Windows el mismo programa se llama craftlink.exe y las librerías son
 steam_api64.dll, steamclient64.dll, tier0_s64.dll y vstdlib_s64.dll.

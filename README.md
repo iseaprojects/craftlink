@@ -1,7 +1,7 @@
 # CraftLink
 
 [![CI](https://github.com/iseaprojects/craftlink/actions/workflows/ci.yml/badge.svg)](https://github.com/iseaprojects/craftlink/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.4.1-3ddc84)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.4.2-3ddc84)](CHANGELOG.md)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4c8dff)](#download)
 [![License](https://img.shields.io/badge/license-MIT-8a63ff)](LICENSE)
 
@@ -238,7 +238,7 @@ scripts/         Windows and Linux packaging
 
 ## Status and limitations
 
-- Version **0.4.1**, under active development. See [`CHANGELOG.md`](CHANGELOG.md).
+- Version **0.4.2**, under active development. See [`CHANGELOG.md`](CHANGELOG.md).
 - Windows x64 and Linux x86-64. macOS is not supported (Steam SDR exists there, but it is untested).
 - AppID **480** (“Spacewar”), Valve's test app: that is why no account is needed and Steam doesn't have to be running. Many tools of this kind use the same one.
 - The PIN is not cryptography: it keeps out people who don't know it, it does not protect the content. Encryption and authentication of the traffic are Steam's job.

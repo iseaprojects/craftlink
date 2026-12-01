@@ -4,6 +4,15 @@ Todos los cambios relevantes de CraftLink. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
+## [0.4.2] - 2026-11-30
+
+### Cambiado
+
+- Las DLL del cliente de Steam se enlazan junto al ejecutable (enlace duro)
+  en vez de copiarse: hasta ~28 MB menos por instalación y siguen funcionando
+  si Steam se desinstala. Si el volumen no admite enlaces se copian, como
+  antes.
+
 ## [0.4.1] - 2026-11-30
 
 ### Arreglado

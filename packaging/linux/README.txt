@@ -1,4 +1,4 @@
-CraftLink 0.4.1 - Minecraft LAN over the Internet (Steam P2P, no TUN/TAP)
+CraftLink 0.4.2 - Minecraft LAN over the Internet (Steam P2P, no TUN/TAP)
 ========================================================================
 
 WHAT IT IS

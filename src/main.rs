@@ -1085,7 +1085,8 @@ fn find_steam_dir() -> Option<std::path::PathBuf> {
 ///    demás formatos, quedan ahí desde la primera vez—, no se hace nada.
 /// 2. La carpeta de datos del AppImage, por si el ejecutable está en un
 ///    montaje de sólo lectura.
-/// 3. La instalación de Steam del equipo: se copian de ahí, sin descargar.
+/// 3. La instalación de Steam del equipo: se enlazan de ahí (enlace duro; si
+///    el volumen no lo permite, se copian), sin descargar.
 /// 4. Si no hay Steam, se descargan del CDN oficial de Valve: en Windows el
 ///    cliente de SteamCMD, en Linux `steamclient.so` del paquete del cliente.
 ///    Así funciona en un PC sin Steam, sin que el usuario copie nada a mano.
@@ -1113,12 +1114,12 @@ fn ensure_steam_client_dlls() -> bool {
     }
 
     if let Some(steam) = find_steam_dir() {
-        let copiadas = copiar_librerias(&steam, dir);
-        if !copiadas.is_empty() {
+        let puestas = colocar_librerias(&steam, dir);
+        if !puestas.is_empty() {
             emit!(
-                "[Steam] Embedded client copied from {}: {}",
+                "[Steam] Embedded client ready from {}: {}",
                 steam.display(),
-                copiadas.join(", ")
+                puestas.join(", ")
             );
         }
         if cliente_completo(dir) {
@@ -1134,10 +1135,10 @@ fn cliente_completo(dir: &std::path::Path) -> bool {
     CLIENTE_STEAM.iter().all(|l| dir.join(l).is_file())
 }
 
-/// Copia las librerías que falten desde una carpeta de Steam ya instalado.
-/// Devuelve las que se han copiado de verdad.
-fn copiar_librerias(origen: &std::path::Path, destino: &std::path::Path) -> Vec<&'static str> {
-    let mut copiadas = Vec::new();
+/// Deja las librerías que falten en `destino` compartiendo los bytes con el
+/// original cuando se puede. Devuelve las que se han colocado.
+fn colocar_librerias(origen: &std::path::Path, destino: &std::path::Path) -> Vec<&'static str> {
+    let mut puestas = Vec::new();
     for lib in CLIENTE_STEAM {
         let destino_lib = destino.join(lib);
         if destino_lib.is_file() {
@@ -1147,11 +1148,32 @@ fn copiar_librerias(origen: &std::path::Path, destino: &std::path::Path) -> Vec<
         if !origen_lib.is_file() {
             continue;
         }
-        if std::fs::copy(&origen_lib, &destino_lib).is_ok() {
-            copiadas.push(lib);
+        if enlazar_o_copiar(&origen_lib, &destino_lib).is_ok() {
+            puestas.push(lib);
         }
     }
-    copiadas
+    puestas
+}
+
+/// Enlaza `origen` en `destino` y, si el sistema no deja, lo copia.
+///
+/// Enlace duro primero: no ocupa bytes extra, sobrevive a que Steam se
+/// desinstale y en Windows no pide administrador. Si el volumen no lo admite
+/// (otra unidad, FAT32, un recurso de red) se prueba un enlace simbólico; como
+/// último recurso se copia. El contenido queda idéntico en los tres casos.
+fn enlazar_o_copiar(origen: &std::path::Path, destino: &std::path::Path) -> std::io::Result<()> {
+    if std::fs::hard_link(origen, destino).is_ok() {
+        return Ok(());
+    }
+    #[cfg(unix)]
+    if std::os::unix::fs::symlink(origen, destino).is_ok() {
+        return Ok(());
+    }
+    #[cfg(windows)]
+    if std::os::windows::fs::symlink_file(origen, destino).is_ok() {
+        return Ok(());
+    }
+    std::fs::copy(origen, destino).map(|_| ())
 }
 
 /// Busca un archivo por nombre dentro de un árbol de directorios.
@@ -5359,6 +5381,34 @@ mod tests {
         assert!(parse_lan_advertisement("hola").is_none());
         assert!(parse_lan_advertisement("[MOTD]X[/MOTD]").is_none());
         assert!(parse_lan_advertisement("[AD]0[/AD][MOTD]X[/MOTD]").is_none());
+    }
+
+    #[test]
+    fn test_enlazar_o_copiar_comparte_los_bytes() {
+        let sello = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("reloj del sistema")
+            .as_nanos();
+        let base = std::env::temp_dir().join(format!("craftlink-enlace-{sello}"));
+        std::fs::create_dir_all(&base).expect("carpeta temporal");
+        let origen = base.join("steamclient64.dll");
+        let destino = base.join("junto-al-exe.dll");
+        std::fs::write(&origen, b"cliente de steam").expect("escribir el original");
+
+        enlazar_o_copiar(&origen, &destino).expect("enlazar o copiar");
+        assert_eq!(
+            std::fs::read(&destino).expect("leer el destino"),
+            b"cliente de steam"
+        );
+
+        // El enlace duro no depende del nombre original: si se borra, sigue.
+        std::fs::remove_file(&origen).expect("borrar el original");
+        assert_eq!(
+            std::fs::read(&destino).expect("leer tras borrar el original"),
+            b"cliente de steam"
+        );
+
+        let _ = std::fs::remove_dir_all(&base);
     }
 
     /// Recibe el siguiente paquete que un túnel manda a Steam.

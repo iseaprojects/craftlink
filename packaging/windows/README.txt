@@ -1,4 +1,4 @@
-CraftLink 0.4.1 - Minecraft LAN over the Internet (Steam P2P, no TUN/TAP)
+CraftLink 0.4.2 - Minecraft LAN over the Internet (Steam P2P, no TUN/TAP)
 ========================================================================
 
 WHAT IT IS
@@ -55,9 +55,10 @@ autorizar-firewall.ps1  Creates the firewall rules (run as administrator).
 LEEME.txt               Full manual (Spanish).
 README.txt              This file.
 
-On first start CraftLink copies the three Steam client DLLs next to the .exe
-(from your Steam install if there is one, otherwise from Valve's official
-package, ~150 MB once). Nothing else is installed.
+On first start CraftLink links the three Steam client DLLs next to the .exe
+(a hardlink, so they take no extra space; it copies them when the volume does
+not allow links) from your Steam install if there is one, otherwise from
+Valve's official package (~150 MB once). Nothing else is installed.
 
 
 IF SOMETHING FAILS

@@ -105,7 +105,8 @@ dist\CraftLink-<versión>-win64.zip     (~5 MB)
 ```
 
 El ZIP no lleva `steamclient64.dll`, `tier0_s64.dll` ni `vstdlib_s64.dll`: son
-de Valve, pesan ~28 MB y el programa los copia (o descarga) la primera vez.
+de Valve, pesan ~28 MB y el programa los enlaza (enlace duro, sin gastar disco
+dos veces; los copia o los descarga si el volumen no lo permite) la primera vez.
 
 ### Linux
 

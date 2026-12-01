@@ -1,6 +1,6 @@
 # Arquitectura de CraftLink
 
-Documento técnico de cómo está construido CraftLink 0.4.1: procesos, hilos,
+Documento técnico de cómo está construido CraftLink 0.4.2: procesos, hilos,
 protocolo, transporte, rutas y telemetría. Está pensado para quien vaya a tocar
 el código, no para quien sólo quiera jugar (para eso, [`../README.md`](../README.md)).
 

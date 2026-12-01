@@ -234,7 +234,7 @@ Empty: anyone can join	Vacío: cualquiera puede entrar
 [SmartRoute] Could not open vport {otro}; keeping vport {vport_actual}.	[SmartRoute] No se pudo abrir el vport {otro}; se mantiene el vport {vport_actual}.
 [SmartRoute] Vport {}: median {:.0} ms, jitter {:.1} ms, score {:.1}. Opening vport {otro} to compare…	[SmartRoute] Vport {}: mediana {:.0} ms, jitter {:.1} ms, score {:.1}. Abriendo el vport {otro} para comparar…
 [Steam] Connection authentication: {}	[Steam] Autenticación de conexiones: {}
-[Steam] Embedded client copied from {}: {}	[Steam] Cliente embebido copiado desde {}: {}
+[Steam] Embedded client ready from {}: {}	[Steam] Cliente embebido listo desde {}: {}
 [Steam] Embedded client installed next to the executable: {}	[Steam] Cliente embebido instalado junto al ejecutable: {}
 [Steam] Embedded client installed: steamclient.so	[Steam] Cliente embebido instalado: steamclient.so
 [Steam] Downloading the official Valve client (~150 MB the first	[Steam] Descargando el cliente oficial de Valve (~150 MB la primera
