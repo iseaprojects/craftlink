@@ -17,8 +17,48 @@ env:
   CARGO_BUILD_JOBS: 4
 
 jobs:
+  quality:
+    name: Quality gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev
+
+      - name: Toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cargo cache
+        uses: Swatinem/rust-cache@v2
+
+      # A tag is public and permanent: it must match what Cargo.toml says,
+      # otherwise the package, the binary and the release name disagree.
+      - name: Tag matches Cargo.toml
+        if: github.ref_type == 'tag'
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match Cargo.toml ($version)." >&2
+            exit 1
+          fi
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Tests
+        run: cargo test
+
   windows:
     name: Windows x64
+    needs: quality
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -42,6 +82,7 @@ jobs:
 
   linux:
     name: Linux x86-64
+    needs: quality
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
