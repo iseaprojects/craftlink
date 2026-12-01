@@ -8,6 +8,9 @@
 //!
 //! Sólo copia; no enlaza ni genera nada. Si no encuentra la biblioteca, avisa y
 //! deja que el enlace falle con su propio mensaje.
+//!
+//! Además, cuando el objetivo es Windows, compila el recurso que pone el icono
+//! y los datos de versión en el `.exe`.
 
 use std::env;
 use std::fs;
@@ -15,6 +18,11 @@ use std::path::PathBuf;
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=packaging/windows/craftlink.ico");
+
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        recursos_windows();
+    }
 
     let Ok(out) = env::var("OUT_DIR") else {
         return;
@@ -53,4 +61,30 @@ fn main() {
         "cargo:warning=no encontré {nombre} en la salida de steamworks-sys; \
          cópiala junto al ejecutable antes de arrancarlo"
     );
+}
+
+/// Icono y propiedades del `.exe` que ve el Explorador.
+///
+/// Sin esto el binario sale con el icono genérico de consola aunque la ventana
+/// ya dibuje el suyo. `winresource` genera el `.rc` y lo compila con el
+/// compilador de recursos de Visual Studio; si falta, se avisa y el binario se
+/// compila igual (sin icono) en vez de romper la compilación.
+fn recursos_windows() {
+    let mut recursos = winresource::WindowsResource::new();
+    recursos.set_icon("packaging/windows/craftlink.ico");
+    recursos.set("ProductName", "CraftLink");
+    recursos.set(
+        "FileDescription",
+        "CraftLink - Minecraft LAN over Steam P2P",
+    );
+    recursos.set("LegalCopyright", "MIT License");
+    recursos.set("OriginalFilename", "craftlink.exe");
+
+    let version = env::var("CARGO_PKG_VERSION").unwrap_or_default();
+    recursos.set("ProductVersion", &version);
+    recursos.set("FileVersion", &version);
+
+    if let Err(e) = recursos.compile() {
+        println!("cargo:warning=no pude compilar el icono de Windows: {e}");
+    }
 }

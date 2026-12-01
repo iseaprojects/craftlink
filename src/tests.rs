@@ -71,6 +71,81 @@ pub(crate) fn test_enlazar_o_copiar_comparte_los_bytes() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
+fn carpeta_temporal(nombre: &str) -> std::path::PathBuf {
+    static CONTADOR: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let sello = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("reloj del sistema")
+        .as_nanos();
+    let n = CONTADOR.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let base = std::env::temp_dir().join(format!("craftlink-{nombre}-{sello}-{n}"));
+    std::fs::create_dir_all(&base).expect("carpeta temporal");
+    base
+}
+
+#[test]
+pub(crate) fn test_enlazar_reemplaza_un_resto_roto() {
+    let base = carpeta_temporal("resto");
+    let origen = base.join("steamclient.so");
+    let destino = base.join("steamclient.so.copia");
+    std::fs::write(&origen, b"cliente nuevo").expect("escribir el original");
+    std::fs::write(&destino, b"resto de un intento anterior").expect("escribir el resto");
+
+    enlazar_o_copiar(&origen, &destino).expect("enlazar o copiar");
+    assert_eq!(
+        std::fs::read(&destino).expect("leer el destino"),
+        b"cliente nuevo"
+    );
+
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+/// Si Steam guarda `steamclient.so -> linux64/steamclient.so`, enlazar el
+/// enlace tal cual lo dejaría roto en otra carpeta. Hay que resolverlo antes.
+#[cfg(unix)]
+#[test]
+pub(crate) fn test_enlaza_resolviendo_un_symlink_relativo() {
+    use std::os::unix::fs::symlink;
+
+    let base = carpeta_temporal("symlink");
+    std::fs::create_dir_all(base.join("linux64")).expect("carpeta linux64");
+    std::fs::write(base.join("linux64/steamclient.so"), b"cliente real").expect("escribir");
+    symlink("linux64/steamclient.so", base.join("steamclient.so")).expect("crear el enlace");
+
+    let otra = base.join("otra");
+    std::fs::create_dir_all(&otra).expect("carpeta destino");
+    let destino = otra.join("steamclient.so");
+    enlazar_o_copiar(&base.join("steamclient.so"), &destino).expect("enlazar o copiar");
+    assert_eq!(
+        std::fs::read(&destino).expect("leer el destino"),
+        b"cliente real"
+    );
+
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+pub(crate) fn test_compara_versiones_de_la_release() {
+    assert!(es_mas_nueva("v0.10.0", "0.9.9"));
+    assert!(es_mas_nueva("0.6.0", "0.5.99"));
+    assert!(es_mas_nueva("v1.0.0-beta.2", "0.9.0"));
+    assert!(!es_mas_nueva("v0.6.0", "0.6.0"));
+    assert!(!es_mas_nueva("v0.5.9", "0.6.0"));
+    assert!(!es_mas_nueva("nightly", "0.6.0"));
+}
+
+#[test]
+pub(crate) fn test_lee_el_campo_de_la_respuesta_de_github() {
+    let json =
+        r#"{"url":"https://api.github.com/x","tag_name":"v0.6.1","name":"CraftLink v0.6.1"}"#;
+    assert_eq!(campo_json(json, "tag_name").as_deref(), Some("v0.6.1"));
+    assert_eq!(
+        campo_json(json, "name").as_deref(),
+        Some("CraftLink v0.6.1")
+    );
+    assert_eq!(campo_json(json, "missing"), None);
+}
+
 /// Recibe el siguiente paquete que un túnel manda a Steam.
 pub(crate) async fn next_steam_packet(
     rx: &mut mpsc::UnboundedReceiver<SteamCmd>,

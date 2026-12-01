@@ -335,3 +335,32 @@ LAN World	Mundo LAN
 Host's world	Mundo del Host
 Could not use the data folder {}: {e}	No se pudo usar la carpeta de datos {}: {e}
 Steam did not assign an anonymous GameServer within {} s. Check your Internet connection and that the UDP query port is not blocked.	Steam no asignó un GameServer anónimo en {} s. Comprueba la conexión a Internet y que el puerto UDP de consultas no esté bloqueado.
+
+# Ayuda de la línea de órdenes.
+CraftLink {}	CraftLink {}
+Minecraft LAN worlds over Steam P2P. No account, no TUN/TAP.	Mundos LAN de Minecraft por Steam P2P. Sin cuenta ni TUN/TAP.
+Usage:	Uso:
+  craftlink                  Open the window (Host or Guest)	  craftlink                  Abrir la ventana (Host o Invitado)
+  craftlink --cli            Console mode	  craftlink --cli            Modo consola
+  craftlink --help           Show this help and exit	  craftlink --help           Mostrar esta ayuda y salir
+  craftlink --version        Show the version and exit	  craftlink --version        Mostrar la versión y salir
+  craftlink --check-updates  Look for a newer release and exit	  craftlink --check-updates  Buscar una versión más nueva y salir
+Options:	Opciones:
+  --cli                      Console mode instead of the window	  --cli                      Modo consola en vez de la ventana
+  --lang <code>              Interface language: en, es	  --lang <código>            Idioma de la interfaz: en, es
+  --idioma <code>            Same as --lang	  --idioma <código>          Igual que --lang
+  --check-updates            Look for a newer release and exit	  --check-updates            Buscar una versión más nueva y salir
+Environment:	Entorno:
+  CRAFTLINK_IDIOMA           Interface language: en, es	  CRAFTLINK_IDIOMA           Idioma de la interfaz: en, es
+  CRAFTLINK_MBPS             Rate per connection, 1-1024 (0 = Valve's)	  CRAFTLINK_MBPS             Ritmo por conexión, 1-1024 (0 = el de Valve)
+  CRAFTLINK_NO_UPDATE=1      Skip the automatic update check	  CRAFTLINK_NO_UPDATE=1      Omitir la comprobación automática de versión
+  CRAFTLINK_DATA_DIR         Data folder (used by the AppImage)	  CRAFTLINK_DATA_DIR         Carpeta de datos (la usa el AppImage)
+Release notes and downloads:	Notas de versión y descargas:
+  https://github.com/iseaprojects/craftlink/releases	  https://github.com/iseaprojects/craftlink/releases
+
+# Avisos de actualización.
+CraftLink {} is up to date.	CraftLink {} está al día.
+New version available: v{} (installed: v{}).	Versión nueva disponible: v{} (instalada: v{}).
+Could not check GitHub for updates. Check your connection and that `curl` is installed.	No pude comprobar las actualizaciones en GitHub. Comprueba la conexión y que `curl` esté instalado.
+New version available: v{}	Versión nueva disponible: v{}
+Download	Descargar

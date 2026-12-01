@@ -1,7 +1,8 @@
 [package]
 name = "craftlink"
-version = "0.5.2"
+version = "0.6.0"
 edition = "2021"
+rust-version = "1.82"
 description = "CraftLink - Play Minecraft LAN worlds over the Internet on Steam's P2P network (no TUN/TAP)"
 authors = ["ISEA Projects"]
 license = "MIT"
@@ -32,6 +33,11 @@ lto = "thin"
 codegen-units = 1
 strip = "symbols"
 panic = "abort"
+
+[build-dependencies]
+# Pone el icono y los datos de versión en el .exe de Windows. Es sólo de
+# compilación (no entra en el binario) y en Linux no se ejecuta.
+winresource = "0.1"
 
 [target."cfg(unix)".dependencies]
 # Para extraer `steamclient.so` del ZIP del CDN de Valve sin depender de

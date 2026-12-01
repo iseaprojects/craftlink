@@ -245,6 +245,15 @@ fn reconstruir(plantilla: &str, traduccion: &str, renderizado: &str) -> Option<S
 /// AppImage). Hoy guarda el idioma; está pensado para más cosas.
 const AJUSTES: &str = "craftlink.cfg";
 
+/// Serializa la lectura y escritura de `craftlink.cfg`: lo tocan la ventana
+/// (idioma) y el hilo de actualizaciones (fecha de la última consulta), y dos
+/// `read_to_string` + `write` a la vez se pisarían.
+static CERROJO_AJUSTES: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn ajustes_bloqueados() -> std::sync::MutexGuard<'static, ()> {
+    CERROJO_AJUSTES.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 /// Resuelve el idioma inicial. Orden: `--idioma`, `CRAFTLINK_IDIOMA`, lo que el
 /// usuario eligiera la última vez y, si no hay nada, el idioma del sistema.
 pub fn iniciar() {
@@ -334,9 +343,17 @@ fn ruta_ajustes() -> std::path::PathBuf {
 }
 
 fn leer_preferencia() -> Option<String> {
+    leer_ajuste("idioma")
+}
+
+/// Lee un ajuste de `craftlink.cfg` (`clave=valor`). Compartido con el
+/// comprobador de actualizaciones para no tener dos formatos de archivo.
+pub(crate) fn leer_ajuste(clave: &str) -> Option<String> {
+    let _guardia = ajustes_bloqueados();
     let texto = std::fs::read_to_string(ruta_ajustes()).ok()?;
+    let prefijo = format!("{clave}=");
     for linea in texto.lines() {
-        if let Some(valor) = linea.trim().strip_prefix("idioma=") {
+        if let Some(valor) = linea.trim().strip_prefix(&prefijo) {
             let valor = valor.trim();
             if !valor.is_empty() {
                 return Some(valor.to_string());
@@ -348,17 +365,24 @@ fn leer_preferencia() -> Option<String> {
 
 /// Guarda el idioma elegido sin tocar el resto de ajustes.
 pub fn guardar_preferencia(codigo: &str) {
+    guardar_ajuste("idioma", codigo);
+}
+
+/// Escribe (o reemplaza) un ajuste conservando las demás líneas.
+pub(crate) fn guardar_ajuste(clave: &str, valor: &str) {
+    let _guardia = ajustes_bloqueados();
     let ruta = ruta_ajustes();
+    let prefijo = format!("{clave}=");
     let mut lineas: Vec<String> = std::fs::read_to_string(&ruta)
         .map(|texto| {
             texto
                 .lines()
-                .filter(|l| !l.trim_start().starts_with("idioma="))
+                .filter(|l| !l.trim_start().starts_with(&prefijo))
                 .map(str::to_string)
                 .collect()
         })
         .unwrap_or_default();
-    lineas.push(format!("idioma={codigo}"));
+    lineas.push(format!("{prefijo}{valor}"));
     let texto = format!("{}\n", lineas.join("\n"));
     let _ = std::fs::write(ruta, texto);
 }

@@ -159,6 +159,7 @@ mod protocol;
 mod sockets;
 mod state;
 mod steam;
+mod update;
 
 #[cfg(test)]
 mod tests;
@@ -174,6 +175,7 @@ pub(crate) use protocol::*;
 pub(crate) use sockets::ModoRuta;
 pub(crate) use state::*;
 pub(crate) use steam::*;
+pub(crate) use update::*;
 
 fn main() {
     // En un AppImage el ejecutable vive en un montaje de solo lectura y Steam
@@ -181,6 +183,12 @@ fn main() {
     // usuario y el programa trabaja desde él.
     preparar_datos_portables();
     i18n::iniciar();
+
+    // `--help`, `--version` y `--check-updates` se resuelven sin Steam y sin
+    // ventana. Si ya se hizo todo, no se sigue arrancando.
+    if atender_argumentos_informativos() {
+        return;
+    }
 
     // Si venimos de un relanzamiento, lo que ya se contó antes de relanzar
     // (copiar o descargar el cliente de Steam) va primero al registro.
@@ -229,6 +237,9 @@ fn main() {
 
     #[cfg(any(windows, unix))]
     {
+        // Una consulta al día, en su propio hilo: la ventana no espera a GitHub
+        // y, si no hay red o `curl`, no se muestra nada.
+        update::iniciar_en_segundo_plano();
         gui::run(run_gui);
     }
 

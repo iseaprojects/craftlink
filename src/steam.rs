@@ -286,22 +286,43 @@ pub(crate) fn colocar_librerias(
 /// desinstale y en Windows no pide administrador. Si el volumen no lo admite
 /// (otra unidad, FAT32, un recurso de red) se prueba un enlace simbólico; como
 /// último recurso se copia. El contenido queda idéntico en los tres casos.
+///
+/// El origen se resuelve antes de enlazar: una instalación de Steam puede tener
+/// `steamclient.so -> linux64/steamclient.so` o `~/.steam/steam` enlazado a
+/// otro sitio, y un enlace relativo copiado a otra carpeta quedaría roto.
 pub(crate) fn enlazar_o_copiar(
     origen: &std::path::Path,
     destino: &std::path::Path,
 ) -> std::io::Result<()> {
-    if std::fs::hard_link(origen, destino).is_ok() {
+    let origen = origen
+        .canonicalize()
+        .unwrap_or_else(|_| origen.to_path_buf());
+
+    // Un intento anterior pudo dejar un enlace roto o un archivo a medias; los
+    // enlaces duros y simbólicos fallan con `AlreadyExists` si el nombre ya
+    // está ocupado. Sólo se descarta un archivo, nunca una carpeta.
+    if let Ok(meta) = std::fs::symlink_metadata(destino) {
+        if meta.is_dir() {
+            return Err(io::Error::new(
+                io::ErrorKind::AlreadyExists,
+                "destination is a directory",
+            ));
+        }
+        let _ = std::fs::remove_file(destino);
+    }
+
+    if std::fs::hard_link(&origen, destino).is_ok() {
         return Ok(());
     }
     #[cfg(unix)]
-    if std::os::unix::fs::symlink(origen, destino).is_ok() {
+    if std::os::unix::fs::symlink(&origen, destino).is_ok() {
         return Ok(());
     }
     #[cfg(windows)]
-    if std::os::windows::fs::symlink_file(origen, destino).is_ok() {
+    if std::os::windows::fs::symlink_file(&origen, destino).is_ok() {
         return Ok(());
     }
-    std::fs::copy(origen, destino).map(|_| ())
+    std::fs::copy(&origen, destino).map(|_| ())
 }
 
 /// Busca un archivo por nombre dentro de un árbol de directorios.

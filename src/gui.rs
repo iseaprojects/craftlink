@@ -1022,6 +1022,42 @@ impl eframe::App for Ventana {
 
                     ui.add_space(14.0);
 
+                    // --- Actualización disponible -------------------
+                    // Sólo aparece si el hilo de comprobación encontró una
+                    // release más nueva. El aviso no bloquea ni descarga nada:
+                    // abre la página de la release en el navegador.
+                    if let Some(actualizacion) = crate::update::disponible() {
+                        egui::Frame::default()
+                            .fill(p.acento_suave)
+                            .corner_radius(egui::CornerRadius::same(8))
+                            .inner_margin(egui::Margin::symmetric(12, 9))
+                            .show(ui, |ui| {
+                                ui.set_width(ui.available_width());
+                                ui.horizontal(|ui| {
+                                    ui.label(
+                                        RichText::new(tf!(
+                                            "New version available: v{}",
+                                            actualizacion.version
+                                        ))
+                                        .size(12.5)
+                                        .color(p.acento)
+                                        .font(fuerte(12.5)),
+                                    );
+                                    ui.with_layout(
+                                        egui::Layout::right_to_left(egui::Align::Center),
+                                        |ui| {
+                                            if boton_secundario(ui, t!("Download")) {
+                                                ui.ctx().open_url(egui::OpenUrl::new_tab(
+                                                    &actualizacion.url,
+                                                ));
+                                            }
+                                        },
+                                    );
+                                });
+                            });
+                        ui.add_space(10.0);
+                    }
+
                     // --- Estado ------------------------------------
                     egui::Frame::default()
                         .fill(fondo_fase)

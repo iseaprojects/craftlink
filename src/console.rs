@@ -30,6 +30,78 @@ pub(crate) fn print_banner() {
     emit!("==================================================");
 }
 
+/// Atiende las órdenes informativas antes de tocar Steam o abrir la ventana.
+///
+/// `--help`, `--version` y `--check-updates` no necesitan el cliente de Steam,
+/// ni red (salvo la última), ni la ventana: se resuelven y el proceso termina.
+/// Devuelve `true` si ya se hizo todo y `main` debe salir.
+pub(crate) fn atender_argumentos_informativos() -> bool {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let pide = |nombres: &[&str]| args.iter().any(|a| nombres.contains(&a.as_str()));
+
+    if pide(&["--help", "-h", "--ayuda"]) {
+        preparar_consola();
+        print_ayuda();
+        return true;
+    }
+    if pide(&["--version", "-V"]) {
+        preparar_consola();
+        emit!("CraftLink {}", env!("CARGO_PKG_VERSION"));
+        return true;
+    }
+    if pide(&["--check-updates"]) {
+        preparar_consola();
+        match update::comprobar_ahora() {
+            Comprobacion::AlDia => {
+                emit!("CraftLink {} is up to date.", env!("CARGO_PKG_VERSION"));
+            }
+            Comprobacion::Nueva(actualizacion) => {
+                emit!(
+                    "New version available: v{} (installed: v{}).",
+                    actualizacion.version,
+                    env!("CARGO_PKG_VERSION")
+                );
+            }
+            Comprobacion::SinConexion => {
+                emit_err!(
+                    "Could not check GitHub for updates. Check your connection and that `curl` is installed."
+                );
+            }
+        }
+        return true;
+    }
+    false
+}
+
+/// Texto de `--help`. Cada línea pasa por `emit!`, así que sale traducida y
+/// también se puede leer desde el registro de la ventana.
+fn print_ayuda() {
+    emit!("CraftLink {}", env!("CARGO_PKG_VERSION"));
+    emit!("Minecraft LAN worlds over Steam P2P. No account, no TUN/TAP.");
+    emit!();
+    emit!("Usage:");
+    emit!("  craftlink                  Open the window (Host or Guest)");
+    emit!("  craftlink --cli            Console mode");
+    emit!("  craftlink --help           Show this help and exit");
+    emit!("  craftlink --version        Show the version and exit");
+    emit!("  craftlink --check-updates  Look for a newer release and exit");
+    emit!();
+    emit!("Options:");
+    emit!("  --cli                      Console mode instead of the window");
+    emit!("  --lang <code>              Interface language: en, es");
+    emit!("  --idioma <code>            Same as --lang");
+    emit!("  --check-updates            Look for a newer release and exit");
+    emit!();
+    emit!("Environment:");
+    emit!("  CRAFTLINK_IDIOMA           Interface language: en, es");
+    emit!("  CRAFTLINK_MBPS             Rate per connection, 1-1024 (0 = Valve's)");
+    emit!("  CRAFTLINK_NO_UPDATE=1      Skip the automatic update check");
+    emit!("  CRAFTLINK_DATA_DIR         Data folder (used by the AppImage)");
+    emit!();
+    emit!("Release notes and downloads:");
+    emit!("  https://github.com/iseaprojects/craftlink/releases");
+}
+
 /// Prepara la consola para el modo `--cli`.
 ///
 /// El ejecutable usa el subsistema "windows" para que el doble clic no abra una
