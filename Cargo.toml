@@ -1,6 +1,6 @@
 [package]
 name = "craftlink"
-version = "0.4.2"
+version = "0.5.0"
 edition = "2021"
 description = "CraftLink - Play Minecraft LAN worlds over the Internet on Steam's P2P network (no TUN/TAP)"
 authors = ["ISEA Projects"]

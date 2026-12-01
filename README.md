@@ -1,7 +1,7 @@
 # CraftLink
 
 [![CI](https://github.com/iseaprojects/craftlink/actions/workflows/ci.yml/badge.svg)](https://github.com/iseaprojects/craftlink/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.4.2-3ddc84)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-3ddc84)](CHANGELOG.md)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4c8dff)](#download)
 [![License](https://img.shields.io/badge/license-MIT-8a63ff)](LICENSE)
 
@@ -26,6 +26,7 @@ You don't need a Steam account or Steam running: CraftLink starts as an *anonymo
 - [The window](#the-window)
 - [Console mode](#console-mode)
 - [Languages](#languages)
+- [Tuning the tunnel](#tuning-the-tunnel)
 - [How it works](#how-it-works)
 - [Build and package](#build-and-package)
 - [Project layout](#project-layout)
@@ -164,6 +165,22 @@ strings are English; `locales/es.tsv` holds the Spanish translation and
 - With none of those, CraftLink follows the system language and falls back to
   English.
 
+## Tuning the tunnel
+
+Steam caps each connection at 256 KiB/s by default. CraftLink raises it to
+**32 MiB/s** per connection, with buffers scaled to the rate (8 MiB send,
+4 MiB receive), because the tunnel carries TCP: the game and TCP already decide
+how fast to go, and Steam only needs to not be the bottleneck. If your link is
+slow, lower it:
+
+```bash
+CRAFTLINK_MBPS=8 craftlink        # 8 MiB/s per connection
+CRAFTLINK_MBPS=0 craftlink        # Valve's default (256 KiB/s)
+```
+
+The chosen rate appears in the log as `[Steam] Send rate: ... MiB/s per
+connection.`
+
 ## How it works
 
 ```text
@@ -182,7 +199,7 @@ strings are English; `locales/es.tsv` holds the Spanish translation and
 - The Host listens for the LAN announcement (or a fixed port) and waits for peers on both Steam virtual ports.
 - The Guest brings up a TCP proxy on `0.0.0.0:0`, announces a fake world from its LAN IPv4 and maps every Minecraft connection to a tunnel `ConnID`.
 - Every tunnel packet carries `[ConnID: u32][Action: u8][payload]`; the actions are `CONNECT`, `DATA`, `DISCONNECT`, `ACK`, `HELLO`, `INFO`, `PING`, `PONG` and `REJECT`.
-- The transport uses Steam's *ReliableNoNagle* lane with a 4 MiB send buffer, 2 MiB receive buffer, a 4 MiB/s rate and a 32 MiB retry queue: if Steam fills up, packets wait their turn instead of being lost.
+- The transport uses Steam's *ReliableNoNagle* lane with a 32 MiB/s rate per connection, 8 MiB send buffer, 4 MiB receive buffer and a 32 MiB retry queue: if Steam fills up, packets wait their turn instead of being lost. `CRAFTLINK_MBPS` adjusts the rate.
 
 The full detail — threads, protocol, timers, SmartRoute maths, design decisions — is in [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) (Spanish).
 
@@ -219,7 +236,18 @@ Both scripts read the version from `Cargo.toml` and touch nothing outside `dist/
 
 ```text
 src/
-  main.rs        GUI (egui), TCP proxy, LAN announcement, Host, Guest, protocol and tests
+  main.rs        Entry point, crate docs, macros and module wiring
+  config.rs      Timing, port and buffer constants
+  protocol.rs    Packet format, room codes, PIN and rejection messages
+  state.rs       Log sink, UI state, peer rows and window ↔ core orders
+  lan.rs         Minecraft LAN discovery and fake-world announcement
+  steam.rs       Embedded Steam client and anonymous GameServer startup
+  host.rs        Host mode: peers, PIN, moderation and tunnel to Minecraft
+  guest.rs       Guest mode: fake world, connection and TCP pumping
+  console.rs     Banner, console commands and startup helpers
+  cli.rs         Classic `--cli` mode
+  app.rs         Bridge between the window and Host/Guest
+  gui.rs         egui window (it only paints)
   sockets.rs     SDR transport: two vports, SmartRoute, buffers and retry queue
   i18n.rs        Translation engine, language detection and CLI/GUI switching
   bin/gsprobe.rs Lab probe: do two anonymous GameServers talk over P2P?
@@ -238,7 +266,7 @@ scripts/         Windows and Linux packaging
 
 ## Status and limitations
 
-- Version **0.4.2**, under active development. See [`CHANGELOG.md`](CHANGELOG.md).
+- Version **0.5.0**, under active development. See [`CHANGELOG.md`](CHANGELOG.md).
 - Windows x64 and Linux x86-64. macOS is not supported (Steam SDR exists there, but it is untested).
 - AppID **480** (“Spacewar”), Valve's test app: that is why no account is needed and Steam doesn't have to be running. Many tools of this kind use the same one.
 - The PIN is not cryptography: it keeps out people who don't know it, it does not protect the content. Encryption and authentication of the traffic are Steam's job.
@@ -250,7 +278,7 @@ Traffic is encrypted and authenticated by Steam: a third party cannot read it or
 
 ## Contributing
 
-CraftLink is MIT-licensed and open to patches. Bugs and ideas go to [Issues](https://github.com/iseaprojects/craftlink/issues); the rules (in Spanish) are in [`CONTRIBUTING.md`](CONTRIBUTING.md). For a security problem, do not open a public issue: follow [`SECURITY.md`](SECURITY.md).
+CraftLink is MIT-licensed and open to patches. Bugs and ideas go to [Issues](https://github.com/iseaprojects/craftlink/issues); the rules are in [`CONTRIBUTING.md`](CONTRIBUTING.md) (English, with a [Spanish version](CONTRIBUTING.es.md)). For a security problem, do not open a public issue: follow [`SECURITY.md`](SECURITY.md).
 
 ## License
 

@@ -1,6 +1,6 @@
 # Arquitectura de CraftLink
 
-Documento técnico de cómo está construido CraftLink 0.4.2: procesos, hilos,
+Documento técnico de cómo está construido CraftLink 0.5.0: procesos, hilos,
 protocolo, transporte, rutas y telemetría. Está pensado para quien vaya a tocar
 el código, no para quien sólo quiera jugar (para eso, [`../README.md`](../README.md)).
 
@@ -25,7 +25,11 @@ programa se organiza en dos capas:
 
 | Capa | Archivo | Responsabilidad |
 |---|---|---|
-| Aplicación | `src/main.rs` | Proxy TCP, anuncio LAN, sesiones Host/Invitado, protocolo, moderación, ventana y consola. |
+| Aplicación | `src/main.rs` | Punto de entrada: documentación del crate, macros, cableado de módulos y `main()`. |
+| Ventana | `src/gui.rs` | `eframe`/`egui`: pinta el estado y manda órdenes; no toca la red. |
+| Modos | `src/host.rs`, `src/guest.rs`, `src/app.rs` | Sesiones Host/Invitado y puente con la ventana. |
+| Aplicación | `src/protocol.rs`, `src/lan.rs`, `src/state.rs`, `src/config.rs` | Paquetes y códigos, anuncio LAN, estado compartido y constantes. |
+| Arranque | `src/steam.rs`, `src/console.rs`, `src/cli.rs` | Cliente de Steam, consola y modo `--cli`. |
 | Transporte | `src/sockets.rs` | `ISteamNetworkingSockets`: dos puertos virtuales, medición de rutas, búferes, cola de reintento y telemetría del enlace. |
 
 La capa de aplicación **no habla con Steam directamente**: manda `SteamCmd` y
@@ -138,9 +142,9 @@ ninguna ruta directa posible.
 | Ajuste | Valor | Motivo |
 |---|---|---|
 | `IP_AllowWithoutAuth` | 1 | Dos `AnonGameServer` no tienen ticket que presentar; sin esto las conexiones se quedan en «conectando». |
-| `SendBufferSize` | 4 MiB | Con 512 KiB, cargar chunks desbordaba y Steam descartaba (`k_EResultLimitExceeded`, código 25). |
-| `RecvBufferSize` | 2 MiB | Absorbe ráfagas de bajada sin perder paquetes. |
-| `SendRateMin` / `SendRateMax` | 4 MiB/s | El límite por conexión de Valve son 256 KiB/s: el mundo cargaba a velocidad de llamada. |
+| `SendBufferSize` | 8 MiB | Con 512 KiB, cargar chunks desbordaba y Steam descartaba (`k_EResultLimitExceeded`, código 25). Se calcula como ritmo/4, entre 4 y 32 MiB. |
+| `RecvBufferSize` | 4 MiB | Absorbe ráfagas de bajada sin perder paquetes (ritmo/8, entre 2 y 16 MiB). |
+| `SendRateMin` / `SendRateMax` | 32 MiB/s | El límite por conexión de Valve son 256 KiB/s. En este SDK los dos valores son el ritmo manual (no se estima solo): se ponen altos porque el túnel lleva TCP y la congestión real la regula TCP. `CRAFTLINK_MBPS` lo cambia (1–1024); `0` vuelve a Valve. |
 
 Además, cada conexión usa `ReliableNoNagle`, que evita esperar a llenar el
 paquete y recorta el retardo.

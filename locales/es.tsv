@@ -246,6 +246,8 @@ Empty: anyone can join	Vacío: cualquiera puede entrar
 [Steam] No Steam installation to copy the library from.	[Steam] No hay Steam instalado del que copiar la librería.
 [Steam] No Steam installation to copy the libraries from.	[Steam] No hay Steam instalado del que copiar las librerías.
 [Steam] Could not enlarge a network buffer ({clave:?}).	[Steam] No se pudo ampliar un búfer de red ({clave:?}).
+[Steam] CRAFTLINK_MBPS="{texto}" is not 0-1024 MiB/s; using {} MiB/s.	[Steam] CRAFTLINK_MBPS="{texto}" no es 0-1024 MiB/s; se usa {} MiB/s.
+[Steam] Send rate: {:.0} MiB/s per connection.	[Steam] Ritmo de envío: {:.0} MiB/s por conexión.
 [Steam] Could not create the temporary folder {}	[Steam] No se pudo crear la carpeta temporal {}
 [Steam] Could not download {STEAMCMD_URL}	[Steam] No se pudo descargar {STEAMCMD_URL}
 [Steam] Could not extract the downloaded package (is tar missing?).	[Steam] No se pudo extraer el paquete descargado (¿falta tar?).

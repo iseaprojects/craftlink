@@ -1,4 +1,4 @@
-CraftLink 0.4.2 — Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
+CraftLink 0.5.0 - Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
 =====================================================================
 
 QUÉ ES
@@ -10,6 +10,21 @@ ni Hamachi/ZeroTier.
 
 NO hace falta cuenta de Steam y NO hace falta tener Steam abierto: CraftLink
 arranca como "game server anónimo" y Valve le da su propia identidad.
+
+
+NOVEDADES DE LA 0.5.0
+---------------------
+* El código se reparte en módulos con una responsabilidad cada uno (host,
+  invitado, ventana, protocolo, LAN, Steam…) en vez de un único `main.rs` de
+  casi 6.000 líneas. El comportamiento es el mismo y ahora es mucho más fácil
+  de leer y de parchear.
+* El techo de subida por conexión pasa de 4 a 32 MiB/s y los búferes se
+  ajustan solos a ese ritmo: cargar chunks va a velocidad de red local. La
+  variable `CRAFTLINK_MBPS` lo cambia (1–1024 MiB/s; `0` deja el valor de
+  Valve).
+* Documentación para contribuir en inglés (`CONTRIBUTING.md`) y en español
+  (`CONTRIBUTING.es.md`), con las plantillas de issue y de pull request
+  traducidas al inglés.
 
 
 NOVEDADES DE LA 0.4.2

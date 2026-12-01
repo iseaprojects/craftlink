@@ -474,14 +474,23 @@ mod pruebas {
     // Cobertura: ninguna llamada puede quedarse sin traducir
     // -----------------------------------------------------------------------
 
-    fn fuentes() -> Vec<(&'static str, String)> {
-        ["src/main.rs", "src/sockets.rs", "src/i18n.rs"]
-            .iter()
-            .map(|ruta| {
-                let camino = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(ruta);
+    /// Todos los `.rs` de `src/`, para que un módulo nuevo quede cubierto sin
+    /// que nadie tenga que acordarse de añadirlo a una lista.
+    fn fuentes() -> Vec<(String, String)> {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut rutas: Vec<_> = std::fs::read_dir(&dir)
+            .expect("no se pudo leer src")
+            .filter_map(|entrada| entrada.ok())
+            .map(|entrada| entrada.path())
+            .filter(|camino| camino.extension().is_some_and(|ext| ext == "rs"))
+            .collect();
+        rutas.sort();
+        rutas
+            .into_iter()
+            .map(|camino| {
                 let texto = std::fs::read_to_string(&camino)
                     .unwrap_or_else(|e| panic!("no se pudo leer {}: {e}", camino.display()));
-                (*ruta, texto)
+                (camino.display().to_string(), texto)
             })
             .collect()
     }

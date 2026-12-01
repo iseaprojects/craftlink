@@ -4,6 +4,27 @@ Todos los cambios relevantes de CraftLink. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
+## [0.5.0] - 2026-11-30
+
+### Añadido
+
+- Documentación para contribuir en inglés ([`CONTRIBUTING.md`](CONTRIBUTING.md),
+  con versión en español en [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md)) y
+  plantillas de issue y de pull request traducidas.
+- `CRAFTLINK_MBPS` para ajustar el ritmo del túnel (1–1024 MiB/s; `0` deja el
+  valor de Valve).
+
+### Cambiado
+
+- `main.rs` pasa de 5.849 líneas a un punto de entrada de ~240 y módulos por
+  responsabilidad: `config`, `protocol`, `state`, `lan`, `steam`, `host`,
+  `guest`, `console`, `cli`, `app`, `gui` y `tests`. Sin cambios de
+  comportamiento.
+- El techo de subida por conexión pasa de 4 a 32 MiB/s, con búferes
+  proporcionales (8 MiB de envío, 4 MiB de recepción) y el ritmo elegido en el
+  registro. El túnel lleva TCP: regular el ritmo de verdad es cosa de TCP, y
+  Steam sólo pone el techo.
+
 ## [0.4.2] - 2026-11-30
 
 ### Cambiado

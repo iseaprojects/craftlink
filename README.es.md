@@ -1,7 +1,7 @@
 # CraftLink
 
 [![CI](https://github.com/iseaprojects/craftlink/actions/workflows/ci.yml/badge.svg)](https://github.com/iseaprojects/craftlink/actions/workflows/ci.yml)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.2-3ddc84)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-0.5.0-3ddc84)](CHANGELOG.md)
 [![Plataformas](https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux-4c8dff)](#descarga)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-8a63ff)](LICENSE)
 
@@ -26,6 +26,7 @@ No hace falta cuenta de Steam ni tener Steam abierto: CraftLink arranca como *ga
 - [La ventana](#la-ventana)
 - [Modo consola](#modo-consola)
 - [Idiomas](#idiomas)
+- [Ajustar el túnel](#ajustar-el-túnel)
 - [Cómo funciona](#cómo-funciona)
 - [Compilar y empaquetar](#compilar-y-empaquetar)
 - [Estructura del proyecto](#estructura-del-proyecto)
@@ -165,6 +166,22 @@ origen están en inglés; `locales/es.tsv` guarda la traducción al español y
 - Sin nada de eso, CraftLink sigue el idioma del sistema y, si no lo conoce,
   usa el inglés.
 
+## Ajustar el túnel
+
+Steam limita cada conexión a 256 KiB/s por defecto. CraftLink lo sube a
+**32 MiB/s** por conexión, con búferes a escala (8 MiB de envío, 4 MiB de
+recepción), porque el túnel transporta TCP: el juego y TCP ya deciden a qué
+ritmo ir, y Steam sólo tiene que no ser el cuello de botella. Si tu enlace va
+justo, bájalo:
+
+```bash
+CRAFTLINK_MBPS=8 craftlink        # 8 MiB/s por conexión
+CRAFTLINK_MBPS=0 craftlink        # el valor de Valve (256 KiB/s)
+```
+
+El ritmo elegido aparece en el registro como `[Steam] Send rate: ... MiB/s per
+connection.`
+
 ## Cómo funciona
 
 ```text
@@ -183,7 +200,7 @@ origen están en inglés; `locales/es.tsv` guarda la traducción al español y
 - El Host escucha el anuncio LAN (o un puerto fijo) y espera peers sobre los dos puertos virtuales de Steam.
 - El Invitado levanta un proxy TCP en `0.0.0.0:0`, anuncia un mundo falso desde su IPv4 LAN y traduce cada conexión de Minecraft a un `ConnID` del túnel.
 - Cada paquete del túnel lleva `[ConnID: u32][Acción: u8][payload]`; las acciones son `CONNECT`, `DATA`, `DISCONNECT`, `ACK`, `HELLO`, `INFO`, `PING`, `PONG` y `RECHAZO`.
-- El transporte usa el canal *ReliableNoNagle* de Steam con búfer de envío de 4 MiB, recepción de 2 MiB, ritmo de 4 MiB/s y una cola de reintento de 32 MiB: si Steam se llena, los paquetes esperan turno en vez de perderse.
+- El transporte usa el canal *ReliableNoNagle* de Steam con un ritmo de 32 MiB/s por conexión, búfer de envío de 8 MiB, recepción de 4 MiB y una cola de reintento de 32 MiB: si Steam se llena, los paquetes esperan turno en vez de perderse. `CRAFTLINK_MBPS` ajusta el ritmo.
 
 El detalle completo —hilos, protocolo, temporizadores, matemática de SmartRoute, decisiones de diseño— está en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
@@ -222,9 +239,21 @@ Los dos scripts leen la versión de `Cargo.toml` y no tocan nada fuera de `dist/
 
 ```text
 src/
-  main.rs        GUI (egui), proxy TCP, anuncio LAN, Host, Invitado, protocolo y tests
+  main.rs        Punto de entrada, documentación del crate, macros y cableado
+  config.rs      Constantes de tiempos, puertos y búferes
+  protocol.rs    Formato de paquete, códigos de sala, PIN y motivos de rechazo
+  state.rs       Registro, estado de la ventana, filas de peers y órdenes
+  lan.rs         Descubrimiento LAN de Minecraft y anuncio del mundo falso
+  steam.rs       Cliente de Steam embebido y arranque del GameServer anónimo
+  host.rs        Modo Host: peers, PIN, moderación y túnel a Minecraft
+  guest.rs       Modo invitado: mundo falso, conexión y bombeo TCP
+  console.rs     Banner, órdenes de consola y utilidades de arranque
+  cli.rs         Modo clásico `--cli`
+  app.rs         Puente entre la ventana y Host/Invitado
+  gui.rs         Ventana egui (sólo pinta)
   sockets.rs     Transporte SDR: dos vports, SmartRoute, búferes y cola de reintento
   i18n.rs        Motor de traducciones, detección de idioma y cambio en caliente
+  bin/gsprobe.rs Sonda de laboratorio: ¿hablan dos GameServer anónimos por P2P?
   bin/gsprobe.rs Sonda de laboratorio: ¿hablan dos GameServer anónimos por P2P?
 locales/
   es.tsv         Traducción al español (los textos de origen están en inglés)
@@ -241,7 +270,7 @@ scripts/         Empaquetado para Windows y Linux
 
 ## Estado y limitaciones
 
-- Versión **0.4.2**, en desarrollo activo. Ver [`CHANGELOG.md`](CHANGELOG.md).
+- Versión **0.5.0**, en desarrollo activo. Ver [`CHANGELOG.md`](CHANGELOG.md).
 - Windows x64 y Linux x86-64. macOS no está soportado (Steam SDR sí existe, pero no se prueba).
 - AppID **480** («Spacewar»), el de pruebas de Valve: por eso no hace falta cuenta ni tener Steam abierto. Es el mismo que usan muchas herramientas de este tipo.
 - El PIN no es criptografía: evita que entre quien no lo sabe, no protege el contenido. El cifrado y la autenticación del tráfico los pone Steam.
@@ -253,7 +282,7 @@ El tráfico va cifrado y autenticado por Steam: un tercero no puede leerlo ni su
 
 ## Contribuir
 
-CraftLink tiene licencia MIT y acepta parches. Los errores y las ideas van a [Issues](https://github.com/iseaprojects/craftlink/issues); las reglas están en [`CONTRIBUTING.md`](CONTRIBUTING.md). Para un problema de seguridad, no abras un issue público: sigue [`SECURITY.md`](SECURITY.md).
+CraftLink tiene licencia MIT y acepta parches. Los errores y las ideas van a [Issues](https://github.com/iseaprojects/craftlink/issues); las reglas están en [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md) (en español, con [versión en inglés](CONTRIBUTING.md)). Para un problema de seguridad, no abras un issue público: sigue [`SECURITY.md`](SECURITY.md).
 
 ## Licencia
 

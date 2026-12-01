@@ -1,22 +1,22 @@
-## Qué cambia
+## What changes
 
-<!-- Una o dos frases. Si arregla un issue, enlázalo: «Cierra #12». -->
+<!-- One or two sentences. If it fixes an issue, link it: "Closes #12". -->
 
-## Por qué
+## Why
 
-<!-- El problema real: qué se rompía, qué se perdía, qué era incómodo. -->
+<!-- The real problem: what broke, what was lost, what was annoying. -->
 
-## Cómo probarlo
+## How to test it
 
-<!-- Pasos concretos. Si toca la red: dos instancias, qué modo de ruta, qué se vio. -->
+<!-- Concrete steps. If it touches the network: two instances, which route mode, what the log showed. -->
 
-## Puertas
+## Gates
 
 - [ ] `cargo fmt --check`
 - [ ] `cargo clippy --all-targets -- -D warnings`
 - [ ] `cargo test`
-- [ ] Probado con dos instancias reales (si toca red o transporte)
+- [ ] Tested with two real instances (if it touches the network or the transport)
 
-## Notas
+## Notes
 
-<!-- Capturas, registros, decisiones que conviene que el revisor sepa. -->
+<!-- Screenshots, logs, decisions the reviewer should know about. -->

@@ -1,14 +1,16 @@
-# Cómo contribuir
+# Contributing to CraftLink
 
-Gracias por mirar el código. CraftLink es un proyecto pequeño y con una regla
-por encima de las demás: **que siga siendo abrir, pegar un código y jugar**.
+Thanks for looking at the code. CraftLink is a small project with one rule
+above all others: **it must stay as simple as open, paste a code, play**.
 
-## Antes de tocar nada
+**Read this in [Spanish](CONTRIBUTING.es.md).**
 
-1. Lee [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md). El transporte y la
-   aplicación están separados a propósito; casi todos los errores vienen de
-   mezclarlos.
-2. Comprueba que compila y que las tres puertas pasan:
+## Before touching anything
+
+1. Read [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) (Spanish). The transport
+   and the application are separated on purpose; almost every bug comes from
+   mixing them.
+2. Check that it builds and that the three gates pass:
 
    ```bash
    cargo fmt --check
@@ -16,58 +18,85 @@ por encima de las demás: **que siga siendo abrir, pegar un código y jugar**.
    cargo test
    ```
 
-3. Si vas a cambiar la red, prueba contra dos instancias reales: el túnel no se
-   puede validar con mocks.
+3. If you are changing the network, test against two real instances: the tunnel
+   cannot be validated with mocks.
 
-## Estilo
+## Code layout
 
-- **Idioma**: los textos visibles (interfaz, registro, consola) van en inglés
-  dentro del código y **siempre** por `t!`, `tf!`, `emit!` o `emit_err!`; nada
-  de cadenas sueltas en la interfaz. La traducción al español vive en
-  `locales/es.tsv` (ver [`locales/README.md`](locales/README.md)). Comentarios,
-  documentos, nombres de tipos y funciones siguen en español (`ModoRuta`,
-  `FijarModo`), salvo los que vienen de Steam (`SteamId`,
-  `NetworkingConfigValue`). Los commits también van en español.
-- **Comentarios**: explican *por qué*, no *qué*. Si un número es raro (un
-  timeout, un búfer, un umbral), di de dónde sale.
-- **Formato**: `cargo fmt`. Nada de cambios masivos de formato mezclados con un
-  arreglo.
-- **Dependencias**: se añaden con justificación. El árbol actual es deliberadamente
-  corto: `tokio`, `steamworks`, `eframe`, `socket2`, `arboard` y `zip`.
-- **Rendimiento**: el programa se compila y se usa en portátiles mientras se
-  juega. Nada de sondeos a 60 Hz ni de hilos que giren en vacío.
+`src/main.rs` is only the entry point and the crate wiring. Everything else is
+a module with one job:
 
-## Commits y ramas
+| File | Responsibility |
+|---|---|
+| `main.rs` | Crate docs, macros, module wiring and `main()`. |
+| `config.rs` | Timing, ports and buffer constants. |
+| `protocol.rs` | Packet format, room codes, PIN and rejection messages. |
+| `state.rs` | Log sink, UI state, peer rows and orders between window and core. |
+| `lan.rs` | Minecraft LAN discovery and the fake-world announcement. |
+| `steam.rs` | Embedded Steam client (locate, link, download) and anonymous GameServer startup. |
+| `host.rs` | Host mode: peers, PIN, moderation and the tunnel to local Minecraft. |
+| `guest.rs` | Guest mode: fake world, connection to the Host and TCP pumping. |
+| `console.rs` | Banner, console commands and startup helpers. |
+| `cli.rs` | Classic `--cli` mode. |
+| `app.rs` | Bridge between the window and Host/Guest. |
+| `gui.rs` | The egui window. It only paints. |
+| `sockets.rs` | SDR transport: two vports, SmartRoute, buffers and retry queue. |
+| `tests.rs` | Unit tests for the protocol, room codes and both modes. |
 
-- Commits en imperativo y en español: `arregla el relay al cambiar de modo`,
-  `añade la cola de reintento`. Si el cambio es grande, usa prefijos
-  (`red:`, `ui:`, `docs:`, `test:`).
-- Ramas cortas: `fix/relay-cambio`, `feat/pin-visible`.
-- Un *pull request* = un cambio con sentido propio. Si mezclas rediseño y
-  arreglo de red, se revisa mal.
+If a change makes a module do two unrelated things, split it instead of growing
+the file. Keep the public(crate) surface as small as the compiler allows.
 
-## Pruebas
+## Style
 
-- Unitarias en el mismo archivo (`#[cfg(test)] mod tests`), sin red.
-- Lo que toque Steam se prueba a mano con dos instancias y se documenta en el
-  PR: qué se hizo, qué se vio en el registro y captura si aplica.
-- Los escenarios que importan: PIN correcto/incorrecto, LAN, relay, cambio de
-  modo con sesión abierta, expulsar, bloquear, varios invitados y transferencia
-  grande (cargar chunks).
+- **Language**: user-visible text (window, log, console) is English in the
+  source and **always** goes through `t!`, `tf!`, `emit!` or `emit_err!`; never
+  leave a bare string in the interface. The Spanish translation lives in
+  `locales/es.tsv` (see [`locales/README.md`](locales/README.md)). Comments,
+  docs, type and function names are Spanish (`ModoRuta`, `FijarModo`), except
+  names that come from Steam (`SteamId`, `NetworkingConfigValue`). Commits are
+  Spanish too.
+- **Comments**: explain *why*, not *what*. If a number is strange (a timeout, a
+  buffer, a threshold), say where it comes from.
+- **Formatting**: `cargo fmt`. No mass reformatting mixed into a fix.
+- **Dependencies**: new ones need a justification. The current tree is
+  deliberately short: `tokio`, `steamworks`, `eframe`, `socket2`, `arboard` and
+  `zip`.
+- **Performance**: the program is built and used on laptops while playing. No
+  60 Hz polling and no threads spinning idle.
 
-## Documentación
+## Commits and branches
 
-- Cambios visibles → `CHANGELOG.md` (sección «No publicado») y, si afectan al
-  uso, el LEEME de `packaging/`.
-- Cambios de arquitectura → `docs/ARQUITECTURA.md`.
-- Textos nuevos → `t!`/`tf!` en el código y su línea en `locales/es.tsv`;
-  `cargo test` avisa si falta.
-- Los textos de `packaging/windows/LEEME.txt` y `packaging/linux/LEEME.txt` se
-  mantienen a mano; el de Linux es el de Windows adaptado a la plataforma. Los
-  `README.txt` de ambos paquetes son la versión corta en inglés.
+- Commits in imperative Spanish: `arregla el relay al cambiar de modo`,
+  `añade la cola de reintento`. If the change is large, use prefixes (`red:`,
+  `ui:`, `docs:`, `test:`).
+- Short branches: `fix/relay-cambio`, `feat/pin-visible`.
+- One *pull request* = one change that makes sense on its own. If you mix a
+  redesign and a network fix, it gets reviewed badly.
+
+## Tests
+
+- Unit tests live in the module they test (`#[cfg(test)] mod tests`), with no
+  network.
+- Anything that touches Steam is tested by hand with two instances and
+  documented in the PR: what you did, what the log showed and a screenshot if
+  it applies.
+- The scenarios that matter: correct/incorrect PIN, LAN, relay, mode change
+  with an open session, kick, block, several guests and a large transfer
+  (loading chunks).
+
+## Documentation
+
+- Visible changes → `CHANGELOG.md` (the “Unpublished” section) and, if they
+  affect usage, the `packaging/` LEEME.
+- Architecture changes → `docs/ARQUITECTURA.md`.
+- New strings → `t!`/`tf!` in the code and their line in `locales/es.tsv`;
+  `cargo test` warns if one is missing.
+- `packaging/windows/LEEME.txt` and `packaging/linux/LEEME.txt` are maintained
+  by hand; the Linux one is the Windows one adapted to the platform. The
+  `README.txt` in both packages is the short English version.
 
 ## Pull requests
 
-Rellena la plantilla: qué cambia, cómo probarlo y qué puertas pasan. Los PR que
-tocan el transporte deben indicar si se probaron con relay forzado y con ruta
-directa.
+Fill in the template: what changes, how to test it and which gates pass. PRs
+that touch the transport must say whether they were tested with a forced relay
+and with a direct route.

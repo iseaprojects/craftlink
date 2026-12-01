@@ -1,38 +1,38 @@
-name: Idea o mejora
-description: Una función nueva, un cambio de interfaz o algo que se puede hacer mejor
+name: Idea or improvement
+description: A new feature, a UI change or something that could be done better
 title: "[Idea] "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Las mejores ideas de este proyecto han salido de jugar y encontrarse con
-        una fricción concreta. Cuéntala así: qué intentabas hacer y qué te
-        obligó a hacer el programa de más.
+        The best ideas in this project come from playing and running into a
+        specific friction. Tell it like that: what you were trying to do and
+        what forced you to do extra work.
 
   - type: textarea
     id: problema
     attributes:
-      label: Qué problema resuelve
-      description: La situación real, no la solución.
+      label: What problem does it solve
+      description: The real situation, not the solution.
     validations:
       required: true
 
   - type: textarea
     id: propuesta
     attributes:
-      label: Cómo lo harías
-      description: Interfaz, comportamiento, textos… lo que tengas en la cabeza.
+      label: How you would do it
+      description: UI, behaviour, wording… whatever you have in mind.
 
   - type: dropdown
     id: area
     attributes:
-      label: Zona
+      label: Area
       options:
-        - Ventana / interfaz
-        - Conexión / rutas
-        - Rendimiento
-        - Documentación
-        - Otra
+        - Window / interface
+        - Connection / routes
+        - Performance
+        - Documentation
+        - Other
     validations:
       required: true

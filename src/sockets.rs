@@ -63,20 +63,67 @@ const RELAY_INTERVALO: Duration = Duration::from_secs(5);
 /// Cuánto se espera a que una conexión pase a «conectada» antes de rendirse.
 const ESPERA_CONEXION: Duration = Duration::from_secs(12);
 
-/// Búfer de envío por conexión. Valve pone 512 KiB por defecto y una sola
-/// ráfaga de chunks de Minecraft lo llena; a partir de ahí `SendMessage`
+/// Búfer de envío mínimo por conexión. Valve pone 512 KiB por defecto y una
+/// sola ráfaga de chunks de Minecraft lo llena; a partir de ahí `SendMessage`
 /// devuelve `k_EResultLimitExceeded` y el paquete se pierde, lo que rompe el
-/// flujo TCP del túnel (el invitado ve datos a medias). Con 4 MiB caben las
-/// ráfagas normales de carga de chunks.
-const BUFFER_ENVIO: i32 = 4 * 1024 * 1024;
-/// Búfer de recepción por conexión: el mismo problema a la inversa (el Host
-/// reenvía a Minecraft a la vez que recibe del invitado).
-const BUFFER_RECEPCION: i32 = 2 * 1024 * 1024;
-/// Ritmo máximo de envío por conexión. Steam trae 256 KiB/s por defecto
-/// (pensado para voz): eso son 2 Mbps y convierte el túnel en un cuello de
-/// botella al cargar chunks. 4 MiB/s cubre de sobra una partida LAN y sigue
-/// siendo un ritmo razonable para un enlace doméstico.
-const RITMO_ENVIO: i32 = 4 * 1024 * 1024;
+/// flujo TCP del túnel (el invitado ve datos a medias).
+const BUFFER_ENVIO_MIN: i32 = 4 * 1024 * 1024;
+/// Tope del búfer de envío: más cola que esto sólo añade latencia.
+const BUFFER_ENVIO_MAX: i32 = 32 * 1024 * 1024;
+/// Búfer de recepción mínimo por conexión: el mismo problema a la inversa (el
+/// Host reenvía a Minecraft a la vez que recibe del invitado).
+const BUFFER_RECEPCION_MIN: i32 = 2 * 1024 * 1024;
+/// Tope del búfer de recepción.
+const BUFFER_RECEPCION_MAX: i32 = 16 * 1024 * 1024;
+
+/// Ritmo de envío por conexión, en bytes/s: 32 MiB/s (256 Mbps).
+///
+/// Steam trae 256 KiB/s por defecto (pensado para voz) y, en el SDK actual,
+/// `SendRateMin`/`SendRateMax` **no se adaptan solos**: son el ritmo manual y
+/// Valve recomienda fijarlos al mismo valor. Ponerlos altos es lo correcto
+/// aquí porque el túnel transporta TCP: quien regula de verdad es la ventana
+/// de congestión de TCP y la ruta, y Steam sólo pone el techo. Si una ruta no
+/// aguanta el ritmo, SDR pierde algún paquete y TCP lo retransmite; el mundo
+/// sigue cargando en vez de quedarse clavado en 2 Mbps.
+///
+/// `CRAFTLINK_MBPS` lo cambia (1–1024 MiB/s); `0` deja el valor de Valve.
+const RITMO_ENVIO: i32 = 32 * 1024 * 1024;
+/// Ritmo que trae Valve por defecto, para `CRAFTLINK_MBPS=0`.
+const RITMO_ENVIO_VALVE: i32 = 256 * 1024;
+
+/// Lee `CRAFTLINK_MBPS`. Devuelve `None` si el valor no vale.
+fn interpretar_ritmo(texto: &str) -> Option<i32> {
+    match texto.trim().parse::<i32>() {
+        Ok(0) => Some(RITMO_ENVIO_VALVE),
+        Ok(mbps) if (1..=1024).contains(&mbps) => Some(mbps * 1024 * 1024),
+        _ => None,
+    }
+}
+
+/// Ritmo configurado por el usuario, o el de por defecto.
+fn ritmo_envio() -> i32 {
+    match std::env::var("CRAFTLINK_MBPS") {
+        Ok(texto) => interpretar_ritmo(&texto).unwrap_or_else(|| {
+            emit_err!(
+                "[Steam] CRAFTLINK_MBPS=\"{texto}\" is not 0-1024 MiB/s; using {} MiB/s.",
+                RITMO_ENVIO / (1024 * 1024)
+            );
+            RITMO_ENVIO
+        }),
+        Err(_) => RITMO_ENVIO,
+    }
+}
+
+/// Búfer de envío proporcional al ritmo: 250 ms de datos, entre 4 y 32 MiB.
+fn buffer_envio(ritmo: i32) -> i32 {
+    (ritmo / 4).clamp(BUFFER_ENVIO_MIN, BUFFER_ENVIO_MAX)
+}
+
+/// Búfer de recepción: 125 ms de datos, entre 2 y 16 MiB.
+fn buffer_recepcion(ritmo: i32) -> i32 {
+    (ritmo / 8).clamp(BUFFER_RECEPCION_MIN, BUFFER_RECEPCION_MAX)
+}
+
 /// Tope de la cola de reintentos de una conexión. Si se supera, el túnel va
 /// más rápido de lo que la red lo saca: se cierra antes que servir datos
 /// incompletos, porque un flujo TCP truncado es peor que un corte visible.
@@ -914,24 +961,27 @@ impl Transporte {
             emit_err!("[Steam] Could not allow unauthenticated traffic.");
         }
 
-        // Búferes grandes: con los 512 KiB por defecto, cargar chunks hace que
-        // Steam rechace paquetes y el túnel pierda datos (ver BUFFER_ENVIO).
+        // Búferes y ritmo por conexión. Con los 512 KiB por defecto, cargar
+        // chunks hace que Steam rechace paquetes y el túnel pierda datos (ver
+        // BUFFER_ENVIO_MIN); con los 256 KiB/s por defecto, el mundo carga a
+        // velocidad de llamada (ver RITMO_ENVIO).
+        let ritmo = ritmo_envio();
         for (clave, valor) in [
             (
                 sys::ESteamNetworkingConfigValue::k_ESteamNetworkingConfig_SendBufferSize,
-                BUFFER_ENVIO,
+                buffer_envio(ritmo),
             ),
             (
                 sys::ESteamNetworkingConfigValue::k_ESteamNetworkingConfig_RecvBufferSize,
-                BUFFER_RECEPCION,
+                buffer_recepcion(ritmo),
             ),
             (
                 sys::ESteamNetworkingConfigValue::k_ESteamNetworkingConfig_SendRateMin,
-                RITMO_ENVIO,
+                ritmo,
             ),
             (
                 sys::ESteamNetworkingConfigValue::k_ESteamNetworkingConfig_SendRateMax,
-                RITMO_ENVIO,
+                ritmo,
             ),
         ] {
             let aplicado = unsafe {
@@ -943,6 +993,10 @@ impl Transporte {
                 emit_err!("[Steam] Could not enlarge a network buffer ({clave:?}).");
             }
         }
+        emit!(
+            "[Steam] Send rate: {:.0} MiB/s per connection.",
+            ritmo as f64 / (1024.0 * 1024.0)
+        );
 
         unsafe { sys::SteamAPI_ISteamNetworkingUtils_InitRelayNetworkAccess(self.utils) };
         let mut detalles: sys::SteamRelayNetworkStatus_t = unsafe { std::mem::zeroed() };
@@ -1927,6 +1981,28 @@ pub fn start_steam_pump(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn el_ritmo_por_defecto_es_alto_y_los_buffers_lo_siguen() {
+        assert_eq!(interpretar_ritmo("0"), Some(RITMO_ENVIO_VALVE));
+        assert_eq!(interpretar_ritmo("1"), Some(1024 * 1024));
+        assert_eq!(interpretar_ritmo("64"), Some(64 * 1024 * 1024));
+        assert_eq!(interpretar_ritmo("1024"), Some(1024 * 1024 * 1024));
+        assert_eq!(interpretar_ritmo(" 32 "), Some(32 * 1024 * 1024));
+        assert_eq!(interpretar_ritmo("1025"), None);
+        assert_eq!(interpretar_ritmo("-1"), None);
+        assert_eq!(interpretar_ritmo("mucho"), None);
+        assert_eq!(interpretar_ritmo(""), None);
+
+        // 32 MiB/s: 8 MiB de envío y 4 MiB de recepción.
+        assert_eq!(buffer_envio(RITMO_ENVIO), 8 * 1024 * 1024);
+        assert_eq!(buffer_recepcion(RITMO_ENVIO), 4 * 1024 * 1024);
+        // Los extremos quedan dentro de los topes.
+        assert_eq!(buffer_envio(256 * 1024), BUFFER_ENVIO_MIN);
+        assert_eq!(buffer_envio(1024 * 1024 * 1024), BUFFER_ENVIO_MAX);
+        assert_eq!(buffer_recepcion(256 * 1024), BUFFER_RECEPCION_MIN);
+        assert_eq!(buffer_recepcion(1024 * 1024 * 1024), BUFFER_RECEPCION_MAX);
+    }
 
     #[test]
     fn mediana_y_jitter_de_una_ronda() {
