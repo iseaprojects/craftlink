@@ -107,10 +107,9 @@ cargo test
 cargo test <name>
 cargo test -- --ignored
 
-# Run it
+# Run it (the only flags are --cli and --lang/--idioma)
 cargo run -- --cli              # console mode
 cargo run -- --lang es          # force a language
-cargo run -- --help
 
 # Packaging (reads the version from Cargo.toml, writes only to dist/)
 pwsh -File scripts/empaquetar-windows.ps1
