@@ -15,13 +15,13 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # El proyecto se compila en portátiles: no hace falta exprimir la máquina.
+  # The project is built on laptops: no need to squeeze the machine.
   CARGO_BUILD_JOBS: 4
   CARGO_INCREMENTAL: 0
 
 jobs:
-  calidad:
-    name: Calidad (${{ matrix.os }})
+  quality:
+    name: Quality (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Dependencias de Linux
+      - name: Linux dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
@@ -42,10 +42,10 @@ jobs:
         with:
           components: rustfmt, clippy
 
-      - name: Caché de Cargo
+      - name: Cargo cache
         uses: Swatinem/rust-cache@v2
 
-      - name: Formato
+      - name: Format
         run: cargo fmt --check
 
       - name: Clippy
@@ -54,5 +54,5 @@ jobs:
       - name: Tests
         run: cargo test
 
-      - name: Compilar en release
+      - name: Release build
         run: cargo build --release -j 4

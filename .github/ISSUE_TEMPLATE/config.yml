@@ -2,12 +2,12 @@ blank_issues_enabled: false
 contact_links:
   - name: How to use CraftLink
     url: https://github.com/iseaprojects/craftlink/blob/main/README.md
-    about: Quick guide, route modes and frequently asked questions.
+    about: Download, quick start, route modes and troubleshooting.
   - name: Guía en español
     url: https://github.com/iseaprojects/craftlink/blob/main/README.es.md
     about: The same guide, in Spanish.
   - name: Architecture and decisions
-    url: https://github.com/iseaprojects/craftlink/blob/main/docs/ARQUITECTURA.md
+    url: https://github.com/iseaprojects/craftlink/blob/main/docs/ARCHITECTURE.md
     about: Threads, protocol, transport and SmartRoute before touching the code.
   - name: Security
     url: https://github.com/iseaprojects/craftlink/blob/main/SECURITY.md

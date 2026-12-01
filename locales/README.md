@@ -1,36 +1,36 @@
-# Traducciones
+# Translations
 
-CraftLink escribe sus textos en **inglés** dentro del código y los traduce en
-caliente al idioma activo. Aquí viven los catálogos:
+CraftLink writes its strings in **English** in the code and translates them on
+the fly to the active language. The catalogues live here:
 
-| Archivo | Idioma | Estado |
+| File | Language | Status |
 |---|---|---|
-| `es.tsv` | Español | Completo |
+| `es.tsv` | Spanish | Complete |
 
-El inglés es el idioma de origen: no necesita archivo, porque es lo que está
-escrito en `src/*.rs`.
+English is the source language: it needs no file, because it is what is written
+in `src/*.rs`.
 
-## Formato
+## Format
 
-Una línea por texto, con dos columnas separadas por un tabulador:
+One line per string, with two columns separated by a tab:
 
 ```text
-texto original<TAB>traducción
+source text<TAB>translation
 ```
 
-- Las líneas vacías y las que empiezan por `#` se ignoran.
-- Los saltos de línea, tabuladores y barras invertidas se escriben `\n`, `\t`,
-  `\r`, `\\` y `\"`, igual que en Rust.
-- Los huecos de `format!` (`{}`, `{:.1}`, `{nombre}`) se copian **tal cual** y
-  **en el mismo orden** que en el original. El motor vuelve a colocar los
-  valores en su sitio al traducir una línea ya montada, así que reordenarlos
-  hace que esa línea se quede en inglés.
+- Empty lines and lines starting with `#` are ignored.
+- Newlines, tabs and backslashes are written as `\n`, `\t`, `\r`, `\\` and
+  `\"`, as in Rust.
+- `format!` placeholders (`{}`, `{:.1}`, `{name}`) are copied **as is** and
+  **in the same order** as in the original. The engine puts the values back in
+  place when translating an already-built line, so reordering them makes that
+  line stay in English.
 
-## Añadir un idioma
+## Adding a language
 
-1. Copia `es.tsv` a `<código>.tsv` (`fr.tsv`, `de.tsv`…) y traduce la segunda
-   columna. El código es el ISO 639-1, en minúsculas.
-2. Añade una entrada a `IDIOMAS` en `src/i18n.rs`:
+1. Copy `es.tsv` to `<code>.tsv` (`fr.tsv`, `de.tsv`…) and translate the second
+   column. The code is ISO 639-1, lower case.
+2. Add an entry to `IDIOMAS` in `src/i18n.rs`:
 
    ```rust
    Idioma {
@@ -40,24 +40,25 @@ texto original<TAB>traducción
    },
    ```
 
-   El orden de `IDIOMAS` es el que verá el usuario en el menú de la ventana.
-3. `cargo test`. Las pruebas de `i18n::pruebas` comprueban que:
-   - todas las llamadas a `t!`, `tf!`, `emit!` y `emit_err!` tienen traducción;
-   - no sobra ninguna entrada que el código no use;
-   - no hay claves repetidas ni columnas vacías;
-   - los huecos `{}` de cada traducción coinciden con los del original.
+   The order of `IDIOMAS` is what the user sees in the window menu.
+3. `cargo test`. The `i18n::pruebas` tests check that:
+   - every call to `t!`, `tf!`, `emit!` and `emit_err!` has a translation;
+   - no entry the code does not use is left over;
+   - there are no duplicate keys or empty columns;
+   - the `{}` placeholders of each translation match those of the original.
 
-   Si falta algo, el test dice exactamente qué texto y en qué archivo.
+   If something is missing, the test says exactly which string and in which
+   file.
 
-No hay que tocar la ventana ni la consola: el menú del globo y el comando
-`language` se construyen a partir de `IDIOMAS`.
+No need to touch the window or the console: the globe menu and the `language`
+command are built from `IDIOMAS`.
 
-## Dónde están los textos
+## Where the strings are
 
-- `t!("texto")`: texto fijo de la interfaz o de un mensaje.
-- `tf!("texto con {}", valor)`: texto con datos.
-- `emit!` / `emit_err!`: líneas de registro; traducen su plantilla solas, así
-  que basta con que el texto esté en el catálogo.
+- `t!("text")`: fixed interface or message text.
+- `tf!("text with {}", value)`: text with data.
+- `emit!` / `emit_err!`: log lines; they translate their template on their own,
+  so the text only has to be in the catalogue.
 
-Los comentarios del código y los nombres de tipos y funciones siguen en
-español: son documentación para quien mantiene el proyecto, no interfaz.
+Code comments and type and function names stay in Spanish: they are
+documentation for whoever maintains the project, not interface.

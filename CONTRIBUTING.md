@@ -7,7 +7,7 @@ above all others: **it must stay as simple as open, paste a code, play**.
 
 ## Before touching anything
 
-1. Read [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) (Spanish). The transport
+1. Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The transport
    and the application are separated on purpose; almost every bug comes from
    mixing them.
 2. Check that it builds and that the three gates pass:
@@ -86,14 +86,15 @@ the file. Keep the public(crate) surface as small as the compiler allows.
 
 ## Documentation
 
-- Visible changes → `CHANGELOG.md` (the “Unpublished” section) and, if they
-  affect usage, the `packaging/` LEEME.
-- Architecture changes → `docs/ARQUITECTURA.md`.
+- Visible changes → `CHANGELOG.md` and its Spanish mirror `CHANGELOG.es.md`
+  (the release notes are taken from `CHANGELOG.md`).
+- Architecture changes → `docs/ARCHITECTURE.md`.
 - New strings → `t!`/`tf!` in the code and their line in `locales/es.tsv`;
   `cargo test` warns if one is missing.
 - `packaging/windows/LEEME.txt` and `packaging/linux/LEEME.txt` are maintained
-  by hand; the Linux one is the Windows one adapted to the platform. The
-  `README.txt` in both packages is the short English version.
+  by hand, and so is the English `README.txt` next to each one; the Linux pair
+  is the Windows pair adapted to the platform. Keep the four in sync when a
+  button, a menu or a message changes.
 
 ## Pull requests
 

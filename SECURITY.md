@@ -1,41 +1,45 @@
-# Seguridad
+# Security
 
-## Versiones soportadas
+**Read this in [Spanish](SECURITY.es.md).**
 
-| Versión | Soportada |
+## Supported versions
+
+| Version | Supported |
 |---|---|
-| 0.4.x | Sí |
-| 0.3.x y anteriores | No |
+| 0.5.x | Yes |
+| 0.4.x and earlier | No |
 
-## Qué protege CraftLink y qué no
+## What CraftLink protects and what it does not
 
-- **El tráfico va cifrado y autenticado por Steam** (SDR). Un tercero no puede
-  leerlo ni suplantar a un peer sin su SteamID.
-- **El PIN es una puerta, no criptografía.** Evita que entre quien no lo sabe,
-  pero no cifra nada ni protege el mundo de alguien que ya está dentro.
-- **El código de sala es la identidad de la sesión.** Quien lo tenga puede
-  intentar conectarse; el PIN es la segunda barrera. No lo publiques.
-- **Los bloqueos duran lo que dura el proceso del Host.** No hay lista negra
-  persistente.
-- **El Host abre un `TcpStream` contra `127.0.0.1:<puerto del mundo>`** por cada
-  conexión que autoriza. No expone tu Minecraft a la red local ni a Internet.
-- **AppID 480 («Spacewar»)** es el de pruebas de Valve. No hay cuenta, no hay
-  logon y no se envía nada a Mojang.
+- **Traffic is encrypted and authenticated by Steam** (SDR). A third party
+  cannot read it or impersonate a peer without its SteamID.
+- **The PIN is a door, not cryptography.** It keeps out people who do not know
+  it, but it encrypts nothing and does not protect the world from someone who is
+  already inside.
+- **The room code is the session's identity.** Anyone who has it can try to
+  connect; the PIN is the second barrier. Do not publish it.
+- **Blocks last as long as the Host process does.** There is no persistent
+  blocklist.
+- **The Host opens a `TcpStream` to `127.0.0.1:<world port>`** for every
+  connection it authorises. It does not expose your Minecraft to the local
+  network or to the Internet.
+- **AppID 480 (“Spacewar”)** is Valve's test app. There is no account, no logon
+  and nothing is sent to Mojang.
 
-## Alcance
+## Scope
 
-CraftLink es una herramienta para jugar con gente de confianza. No está pensado
-para servidores públicos ni para transportar datos sensibles: es un túnel TCP
-sobre una red de terceros (Valve), con una autenticación por PIN de juguete.
+CraftLink is a tool for playing with people you trust. It is not meant for
+public servers or for carrying sensitive data: it is a TCP tunnel over a
+third-party network (Valve), with a toy PIN for authentication.
 
-## Reportar un problema
+## Reporting a problem
 
-El repositorio es público. Para una vulnerabilidad, abre un **aviso privado de
-seguridad** en la pestaña *Security* → *Report a vulnerability* de GitHub. No
-abras un issue público con los detalles.
+The repository is public. For a vulnerability, open a **private security
+advisory** in GitHub's *Security* → *Report a vulnerability* tab. Do not open a
+public issue with the details.
 
-Incluye versión, sistema operativo, modo (Host/Invitado), modo de ruta, los
-pasos y el registro. Antes de pegarlo, quita el código de sala, los SteamID y
-cualquier IP pública que no quieras compartir.
+Include the version, operating system, mode (Host/Guest), route mode, the steps
+and the log. Before pasting it, remove the room code, the SteamIDs and any
+public IP you do not want to share.
 
-Se intentará responder en unos días. No hay programa de recompensas.
+We will try to answer within a few days. There is no bounty programme.

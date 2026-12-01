@@ -26,14 +26,14 @@ jobs:
       - name: Toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Caché de Cargo
+      - name: Cargo cache
         uses: Swatinem/rust-cache@v2
 
-      - name: Empaquetar
+      - name: Package
         shell: pwsh
         run: ./scripts/empaquetar-windows.ps1
 
-      - name: Subir artefacto
+      - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: windows
@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Dependencias
+      - name: Dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libwayland-dev fuse libfuse2 squashfs-tools zsync
@@ -54,7 +54,7 @@ jobs:
       - name: Toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Caché de Cargo
+      - name: Cargo cache
         uses: Swatinem/rust-cache@v2
 
       - name: appimagetool
@@ -63,13 +63,13 @@ jobs:
             https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x /tmp/appimagetool
           echo "APPIMAGETOOL=/tmp/appimagetool" >> "$GITHUB_ENV"
-          # En un runner no hay FUSE montado; el runtime se extrae y se ejecuta.
+          # No FUSE in a runner; the runtime is extracted and executed.
           echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
 
-      - name: Empaquetar
+      - name: Package
         run: ./scripts/empaquetar-linux.sh
 
-      - name: Subir artefactos
+      - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
           name: linux
@@ -78,22 +78,22 @@ jobs:
             dist/linux/*.AppImage
           if-no-files-found: error
 
-  publicar:
-    name: Publicar
+  publish:
+    name: Publish
     needs: [windows, linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - name: Descargar artefactos
+      - name: Download artifacts
         uses: actions/download-artifact@v7
         with:
           path: dist
           pattern: "*"
           merge-multiple: false
 
-      # download-artifact deja dist/windows/*.zip y dist/linux/*
-      - name: Reordenar y calcular sumas
+      # download-artifact leaves dist/windows/*.zip and dist/linux/*
+      - name: Reorder and compute checksums
         run: |
           mv dist/windows/*.zip dist/
           rmdir dist/windows
@@ -101,22 +101,22 @@ jobs:
           sha256sum CraftLink-*.zip linux/*.tar.gz linux/*.AppImage > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
-      # Las notas salen de CHANGELOG.md: la sección de la versión etiquetada.
-      - name: Notas de la versión
+      # The notes come from CHANGELOG.md: the section of the tagged version.
+      - name: Release notes
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           awk -v v="$VERSION" '
-            $0 ~ "^## \\[" v "\\]" { dentro = 1; next }
-            dentro && /^## \[/ { exit }
-            dentro { print }
-          ' CHANGELOG.md > notas.md
-          cat notas.md
+            $0 ~ "^## \\[" v "\\]" { inside = 1; next }
+            inside && /^## \[/ { exit }
+            inside { print }
+          ' CHANGELOG.md > notes.md
+          cat notes.md
 
-      - name: Crear el release
+      - name: Create the release
         uses: softprops/action-gh-release@v3
         with:
           name: CraftLink ${{ github.ref_name }}
-          body_path: notas.md
+          body_path: notes.md
           fail_on_unmatched_files: true
           files: |
             dist/CraftLink-*.zip

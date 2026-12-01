@@ -7,7 +7,7 @@ por encima de las demás: **que siga siendo abrir, pegar un código y jugar**.
 
 ## Antes de tocar nada
 
-1. Lee [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md). El transporte y la
+1. Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). El transporte y la
    aplicación están separados a propósito; casi todos los errores vienen de
    mezclarlos.
 2. Comprueba que compila y que las tres puertas pasan:
@@ -85,14 +85,15 @@ el compilador.
 
 ## Documentación
 
-- Cambios visibles → `CHANGELOG.md` (sección «No publicado») y, si afectan al
-  uso, el LEEME de `packaging/`.
-- Cambios de arquitectura → `docs/ARQUITECTURA.md`.
+- Cambios visibles → `CHANGELOG.md` y su espejo en español `CHANGELOG.es.md`
+  (las notas del release salen de `CHANGELOG.md`).
+- Cambios de arquitectura → `docs/ARCHITECTURE.md`.
 - Textos nuevos → `t!`/`tf!` en el código y su línea en `locales/es.tsv`;
   `cargo test` avisa si falta.
 - Los textos de `packaging/windows/LEEME.txt` y `packaging/linux/LEEME.txt` se
-  mantienen a mano; el de Linux es el de Windows adaptado a la plataforma. Los
-  `README.txt` de ambos paquetes son la versión corta en inglés.
+  mantienen a mano, igual que el `README.txt` inglés que va al lado de cada
+  uno; el par de Linux es el de Windows adaptado a la plataforma. Mantén los
+  cuatro sincronizados cuando cambie un botón, un menú o un mensaje.
 
 ## Pull requests
 

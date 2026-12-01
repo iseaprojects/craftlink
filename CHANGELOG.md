@@ -1,139 +1,161 @@
 # Changelog
 
-Todos los cambios relevantes de CraftLink. El formato sigue
-[Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
-[versionado semántico](https://semver.org/lang/es/).
+All notable changes to CraftLink. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[semantic versioning](https://semver.org/).
+
+**Read this in [Spanish](CHANGELOG.es.md).**
+
+## [0.5.1] - 2026-12-01
+
+### Changed
+
+- The whole project documentation is in English: `README.md`, `CHANGELOG.md`,
+  `SECURITY.md`, `docs/ARCHITECTURE.md`, `docs/BUILD.md`,
+  `locales/README.md` and the manual shipped in the packages. The Spanish
+  versions live next to them (`README.es.md`, `CHANGELOG.es.md`,
+  `SECURITY.es.md`, `LEEME.txt`), with a cross-link in every file.
+- GitHub release notes now come from the English `CHANGELOG.md`, and the
+  workflow steps and job names are in English too.
+- `README.md` reorganised around what a newcomer needs first (download, quick
+  start, routes, troubleshooting) and the internals afterwards; the badges
+  point at the latest release instead of a hard-coded version.
+- The documentation files are renamed to English: `docs/ARQUITECTURA.md` is
+  now `docs/ARCHITECTURE.md` and `docs/COMPILAR.md` is now `docs/BUILD.md`.
+- `README.txt` in the packages is a full manual in English, not a quick start
+  pointing at the Spanish `LEEME.txt`.
 
 ## [0.5.0] - 2026-11-30
 
-### Añadido
+### Added
 
-- Documentación para contribuir en inglés ([`CONTRIBUTING.md`](CONTRIBUTING.md),
-  con versión en español en [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md)) y
-  plantillas de issue y de pull request traducidas.
-- `CRAFTLINK_MBPS` para ajustar el ritmo del túnel (1–1024 MiB/s; `0` deja el
-  valor de Valve).
+- Contributing documentation in English ([`CONTRIBUTING.md`](CONTRIBUTING.md),
+  with a Spanish version in [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md)) and the
+  issue and pull request templates translated.
+- `CRAFTLINK_MBPS` to tune the tunnel rate (1–1024 MiB/s; `0` leaves Valve's
+  default).
 
-### Cambiado
+### Changed
 
-- `main.rs` pasa de 5.849 líneas a un punto de entrada de ~240 y módulos por
-  responsabilidad: `config`, `protocol`, `state`, `lan`, `steam`, `host`,
-  `guest`, `console`, `cli`, `app`, `gui` y `tests`. Sin cambios de
-  comportamiento.
-- El techo de subida por conexión pasa de 4 a 32 MiB/s, con búferes
-  proporcionales (8 MiB de envío, 4 MiB de recepción) y el ritmo elegido en el
-  registro. El túnel lleva TCP: regular el ritmo de verdad es cosa de TCP, y
-  Steam sólo pone el techo.
+- `main.rs` goes from 5,849 lines to a ~240-line entry point plus modules with
+  one responsibility each: `config`, `protocol`, `state`, `lan`, `steam`,
+  `host`, `guest`, `console`, `cli`, `app`, `gui` and `tests`. No behaviour
+  changes.
+- The per-connection upload ceiling goes from 4 to 32 MiB/s, with proportional
+  buffers (8 MiB send, 4 MiB receive) and the chosen rate printed in the log.
+  The tunnel carries TCP: TCP is what really paces it, and Steam only sets the
+  ceiling.
 
 ## [0.4.2] - 2026-11-30
 
-### Cambiado
+### Changed
 
-- Las DLL del cliente de Steam se enlazan junto al ejecutable (enlace duro)
-  en vez de copiarse: hasta ~28 MB menos por instalación y siguen funcionando
-  si Steam se desinstala. Si el volumen no admite enlaces se copian, como
-  antes.
+- The Steam client DLLs are hard-linked next to the executable instead of
+  copied: up to ~28 MB less per install, and they keep working if Steam is
+  uninstalled. If the volume does not support links they are copied, as before.
 
 ## [0.4.1] - 2026-11-30
 
-### Arreglado
+### Fixed
 
-- El aviso verde de la ventana ya no enseña el código de sala al arrancar: el
-  código sólo aparece cuando de verdad hay una sala abierta (o se pega uno).
+- The green notice in the window no longer shows the room code at startup: the
+  code only appears when there really is an open room (or one is pasted).
 
 ## [0.4.0] - 2026-11-30
 
-### Añadido
+### Added
 
-- Interfaz, registro y consola en **dos idiomas** (inglés y español),
-  cambiables en caliente desde el menú del globo de la cabecera o con
-  `idioma <código>` / `language <code>` en la consola. No hace falta reiniciar
-  ni perder la sesión de Minecraft.
-- Elección de idioma al arrancar: `--lang xx` / `--idioma xx`, la variable
-  `CRAFTLINK_IDIOMA`, la línea `idioma=` de `craftlink.cfg` o, si no hay nada,
-  el idioma del sistema (inglés cuando no se reconoce). La elección hecha en la
-  ventana o en la consola se guarda en `craftlink.cfg`.
-- `locales/README.md` con el formato del catálogo y los pasos para añadir un
-  idioma nuevo.
-- Comandos de consola en inglés (`kick`, `block`, `unblock`, `mode`,
-  `recalibrate`, `language`) además de los españoles.
-- README en inglés por defecto y [`README.es.md`](README.es.md) en español, con
-  enlace cruzado.
+- Interface, log and console in **two languages** (English and Spanish),
+  switchable on the fly from the globe menu in the header or with
+  `language <code>` / `idioma <código>` in the console. No restart and no
+  losing the Minecraft session.
+- Language choice at startup: `--lang xx` / `--idioma xx`, the
+  `CRAFTLINK_IDIOMA` environment variable, the `idioma=` line in
+  `craftlink.cfg` or, with none of those, the system language (English when it
+  is not recognised). The choice made in the window or the console is saved to
+  `craftlink.cfg`.
+- `locales/README.md` with the catalogue format and the steps to add a new
+  language.
+- Console commands in English (`kick`, `block`, `unblock`, `mode`,
+  `recalibrate`, `language`) as well as the Spanish ones.
+- English README by default and [`README.es.md`](README.es.md) in Spanish, with
+  a cross-link.
 
-### Cambiado
+### Changed
 
-- Los textos visibles del código pasan a **inglés** como idioma de origen; el
-  español vive en `locales/es.tsv`. Una traducción que falte cae al texto
-  original: nunca deja la interfaz a medias.
-- Las plantillas de `emit!`/`emit_err!` sin huecos también se traducen (antes
-  sólo se traducían las que llevaban datos).
-- Los dos motivos que viajan por la red (`TEXTO_EXPULSADO` y
-  `TEXTO_BLOQUEADO`) siguen en español, porque forman parte del protocolo, y se
-  traducen sólo al mostrarlos.
-- `Cargo.toml` pasa a describir el proyecto en inglés, como el README.
+- User-visible strings in the code move to **English** as the source language;
+  Spanish lives in `locales/es.tsv`. A missing translation falls back to the
+  original text: the interface is never left half-done.
+- `emit!`/`emit_err!` templates with no placeholders are translated too (before,
+  only the ones carrying data were).
+- The two reasons that travel over the network (`TEXTO_EXPULSADO` and
+  `TEXTO_BLOQUEADO`) stay in Spanish, because they are part of the protocol,
+  and are translated only when displayed.
+- `Cargo.toml` now describes the project in English, like the README.
 
-## [0.3.1] — 2026-11-29
+## [0.3.1] - 2026-11-29
 
-### Añadido
+### Added
 
-- Ventana rediseñada en dos columnas: a la izquierda lo que haces, a la derecha
-  la ruta y la ayuda (o los jugadores, si eres Host).
-- «Abrir mi mundo» y «Unirme a un mundo» como pestañas de la misma tarjeta.
-- Selector de ruta en cuatro chips (2×2) con el nombre y la explicación del
-  modo elegido debajo.
-- El registro pasa a un panel fijo abajo, siempre visible y redimensionable.
-- La ventana arranca a 960×800 y apila las columnas por debajo de 820 px.
-- Aviso «Cambiando a «modo»…» mientras Steam confirma el cambio de ruta, con
-  tope de 8 s.
+- Window redesigned into two columns: what you do on the left, the route and
+  the help (or the players, if you are the Host) on the right.
+- “Open my world” and “Join a world” as tabs of the same card.
+- Route selector in four chips (2×2) with the name and explanation of the
+  chosen mode underneath.
+- The log becomes a fixed panel at the bottom, always visible and resizable.
+- The window starts at 960×800 and stacks the columns below 820 px.
+- “Switching to «mode»…” notice while Steam confirms the route change, with an
+  8 s cap.
 
-### Corregido
+### Fixed
 
-- El cambio de ruta se aplicaba, pero la tarjeta seguía enseñando la ruta
-  anterior hasta que Steam publicaba la nueva (hasta ~2 s de desfase).
-- El túnel perdía paquetes en ráfagas al cargar chunks: si el búfer de Steam se
-  llenaba, se descartaban. Ahora hay cola de reintento por conexión.
-- Techo de subida por conexión: de los 256 KiB/s por defecto de Valve a 4 MiB/s.
-- Retardo añadido por el túnel: de ~37 ms a ~10 ms (intervalo del *pump* de
-  callbacks de 12 ms a 2 ms, `ReliableNoNagle`).
-- El campo del código usaba un código real como *placeholder* y parecía relleno.
+- The route change was applied, but the card kept showing the previous route
+  until Steam published the new one (up to ~2 s of lag).
+- The tunnel lost packets in bursts when loading chunks: if the Steam buffer
+  filled up, they were dropped. There is now a per-connection retry queue.
+- Per-connection upload ceiling: from Valve's 256 KiB/s default to 4 MiB/s.
+- Delay added by the tunnel: from ~37 ms to ~10 ms (callback pump interval from
+  12 ms to 2 ms, `ReliableNoNagle`).
+- The code field used a real code as a *placeholder* and looked pre-filled.
 
-## [0.3.0] — 2026-11-29
+## [0.3.0] - 2026-11-29
 
-### Añadido
+### Added
 
-- Transporte migrado a `ISteamNetworkingSockets` (SDR) con dos puertos virtuales:
-  uno que prefiere la ruta directa y otro que sólo admite relay.
-- Selector «Ruta de conexión» con cuatro modos: Inteligente, Automático, Solo
-  Directo y Forzar Relay, cambiables con la sesión abierta.
-- SmartRoute: medición de las dos rutas con mediana, jitter y pérdidas, y
-  elección razonada de la mejor. Botón `[Recalibrar ruta]`.
-- «Abrir tu mundo» admite servidor dedicado o puerto manual, sin esperar el
-  anuncio de Minecraft.
-- El invitado ve su dirección local para «Conexión directa».
-- Al expulsar o bloquear, el invitado ve el motivo y deja de reintentar.
+- Transport migrated to `ISteamNetworkingSockets` (SDR) with two virtual ports:
+  one that prefers the direct route and one that only allows relay.
+- “Connection route” selector with four modes: Smart, Automatic, Direct Only
+  and Force Relay, switchable with the session open.
+- SmartRoute: measurement of both routes with median, jitter and loss, and a
+  reasoned choice of the best one. `[Recalibrate route]` button.
+- “Open your world” accepts a dedicated server or a manual port, without
+  waiting for the Minecraft announcement.
+- The guest sees its local address for “Direct Connection”.
+- When kicked or blocked, the guest sees the reason and stops retrying.
 
-### Cambiado
+### Changed
 
-- La ruta real (directa o relay, con su POP y su extremo) se lee de Steam y se
-  muestra en el panel y en la tarjeta del invitado.
+- The real route (direct or relay, with its POP and endpoint) is read from
+  Steam and shown in the panel and in the guest's card.
 
-## [0.2.0] — 2026-11-29
+## [0.2.0] - 2026-11-29
 
-### Añadido
+### Added
 
-- Código de sala corto (`CL-XXXX-XXXX-XXXX`) que se puede dictar; el SteamID
-  largo sigue valiendo.
-- PIN opcional por sala, cambiable en caliente.
-- Panel de jugadores en el Host con ruta, ping, velocidad y conexiones.
-- Botones `[Expulsar]`, `[Bloquear]` y `[Desbloquear todos]`.
-- Tarjeta «Tu enlace con el Host» para el invitado.
-- Botón `[Pegar y conectar]`.
+- Short room code (`CL-XXXX-XXXX-XXXX`) that can be dictated; the long SteamID
+  still works.
+- Optional per-room PIN, changeable on the fly.
+- Player panel on the Host with route, ping, speed and connections.
+- `[Kick]`, `[Block]` and `[Unblock all]` buttons.
+- “Your link to the Host” card for the guest.
+- `[Paste and connect]` button.
 
-## [0.1.0] — 2026-11-29
+## [0.1.0] - 2026-11-29
 
-### Añadido
+### Added
 
-- Primera versión: túnel TCP de Minecraft sobre Steam P2P (`ISteamNetworking`),
-  anuncio LAN falso en el invitado y detección del «Abrir en LAN» en el Host.
-- Modo ventana y modo consola (`--cli`).
-- Arranque como *game server anónimo*: sin cuenta de Steam ni Steam abierto.
+- First version: Minecraft TCP tunnel over Steam P2P
+  (`ISteamNetworking`), fake LAN announcement on the guest and “Open to LAN”
+  detection on the Host.
+- Window mode and console mode (`--cli`).
+- Startup as an *anonymous game server*: no Steam account and no Steam running.

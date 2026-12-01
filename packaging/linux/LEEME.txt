@@ -1,4 +1,4 @@
-CraftLink 0.5.0 - Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
+CraftLink 0.5.1 - Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
 =====================================================================
 
 QUÉ ES
@@ -10,6 +10,17 @@ ni Hamachi/ZeroTier.
 
 NO hace falta cuenta de Steam y NO hace falta tener Steam abierto: CraftLink
 arranca como "game server anónimo" y Valve le da su propia identidad.
+
+
+NOVEDADES DE LA 0.5.1
+---------------------
+* Toda la documentación del proyecto está en inglés: README, CHANGELOG,
+  SECURITY, la documentación de arquitectura y de compilación, la guía de
+  traducciones y este mismo manual. Las versiones en español viven al lado
+  (README.es.md, CHANGELOG.es.md, SECURITY.es.md y este LEEME.txt), y las
+  notas del release también van en inglés.
+* README reorganizado por lo que hace falta primero: descarga, inicio
+  rápido, rutas, problemas frecuentes y, después, las tripas.
 
 
 NOVEDADES DE LA 0.5.0
@@ -109,9 +120,9 @@ español vive en locales/es.tsv. Se cambia de tres maneras:
 
   Ventana    el botón del globo, arriba a la derecha, junto a [Modo claro].
   Consola    idioma es   ó   idioma en   (también language <código>).
-  Al abrir   craftlink.exe --lang es
+  Al abrir   ./craftlink --lang es
              CRAFTLINK_IDIOMA=es
-             o la línea idioma=es de craftlink.cfg, junto al .exe.
+             o la línea idioma=es de craftlink.cfg, junto al ejecutable.
 
 La elección se guarda en craftlink.cfg y se recuerda la próxima vez. Si más
 adelante se añade otro idioma, aparece solo en el menú y en "idioma".
@@ -140,19 +151,19 @@ CÓMO SE ARRANCA
 Hay dos formatos; el AppImage es el cómodo:
 
 * AppImage:
-      chmod +x CraftLink-0.3.1-x86_64.AppImage
-      ./CraftLink-0.3.1-x86_64.AppImage
+      chmod +x CraftLink-0.5.1-x86_64.AppImage
+      ./CraftLink-0.5.1-x86_64.AppImage
 
   Se monta y arranca sin instalarse en el sistema. Necesita FUSE, que viene
   de serie en cualquier escritorio; si no lo tienes, lánzalo con
-      ./CraftLink-0.3.1-x86_64.AppImage --appimage-extract-and-run
+      ./CraftLink-0.5.1-x86_64.AppImage --appimage-extract-and-run
 
   Sus datos (appcache, logs y steam_appid.txt) se guardan en
   ~/.local/share/craftlink.
 
 * Tarball:
-      tar -xzf CraftLink-0.3.1-linux-x86_64.tar.gz
-      cd CraftLink-0.3.1-linux-x86_64
+      tar -xzf CraftLink-0.5.1-linux-x86_64.tar.gz
+      cd CraftLink-0.5.1-linux-x86_64
       ./craftlink
 
 No hace falta instalar nada más: el SDK de Steam (`libsteam_api.so`) viaja
@@ -335,7 +346,7 @@ En el panel de jugadores del Host, cada fila tiene dos botones:
   del juego. Se queda apuntado en el contador "N bloqueado(s)".
 
 [BLOQUEAR] no perdona ni con el PIN correcto. Si te equivocas, pulsa
-[Desbloquear todos (N)] y ese jugador podrá volver a intentarlo.
+[Desbloquear (N)] y ese jugador podrá volver a intentarlo.
 
 El invitado se entera: el cierre viaja con el motivo, así que en su registro
 sale "Te expulsaron de la sala" (o "El Host te bloqueó") y deja de reintentar
@@ -492,7 +503,7 @@ PROBLEMAS FRECUENTES
   solo a los pocos intentos.
 * "Te expulsaron de la sala" / "El Host te bloqueó": el Host pulsó
   [Expulsar] o [Bloquear]. Si fue [Expulsar], cierra y vuelve a conectar; si
-  fue [Bloquear], tendrá que quitarte con [Desbloquear todos].
+  fue [Bloquear], tendrá que quitarte con [Desbloquear].
 * El Host se queda en "🟡 Puerto 25565 configurado": el servidor no está
   escuchando en ese puerto. Ábrelo (o corrige el número) y el estado pasa a
   🟢 solo, sin reiniciar CraftLink.
@@ -525,6 +536,7 @@ AppImage               Todo en uno: lánzalo con doble clic o desde terminal.
 craftlink              (sólo tarball) Programa. --cli = consola.
 libsteam_api.so        (sólo tarball) SDK de Steam para Linux.
 LEEME.txt              Este archivo.
+README.txt             Manual completo en inglés.
 
 `steamclient.so` no viene en el tarball: CraftLink lo enlaza (o lo copia) de
 tu Steam si lo tienes instalado, o lo descarga del CDN de Valve la primera vez,
