@@ -1,6 +1,6 @@
 # Building and packaging
 
-CraftLink 0.5.1 is built with **stable** Rust on Windows and Linux x86-64. You
+CraftLink 0.5.2 is built with **stable** Rust on Windows and Linux x86-64. You
 do not need to download the Steam SDK: the `steamworks-sys` crate ships the
 *redistributable* libraries and its build script copies them to `OUT_DIR`.
 
@@ -145,8 +145,8 @@ Useful variables: `CARGO_TARGET_DIR` (for example, to build outside the repo),
   notes come from the matching section of [`CHANGELOG.md`](../CHANGELOG.md).
 
 ```bash
-git tag v0.5.1
-git push origin v0.5.1
+git tag v0.5.2
+git push origin v0.5.2
 ```
 
 ## Common problems

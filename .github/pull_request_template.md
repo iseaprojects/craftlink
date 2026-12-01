@@ -16,6 +16,11 @@
 - [ ] `cargo clippy --all-targets -- -D warnings`
 - [ ] `cargo test`
 - [ ] Tested with two real instances (if it touches the network or the transport)
+- [ ] `CHANGELOG.md` and `CHANGELOG.es.md` updated (if the user can see it)
+
+## AI assistance
+
+<!-- Written with an AI agent? Say which parts. It does not disqualify the PR; it tells the reviewer what to double-check. -->
 
 ## Notes
 

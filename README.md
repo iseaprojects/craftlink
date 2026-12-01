@@ -303,6 +303,7 @@ src/
 locales/
   es.tsv         Spanish translation (the source strings are English)
 build.rs         Copies the Steam library next to the executable at build time
+AGENTS.md        Rules for AI agents: invariants, commands and file map
 docs/
   ARCHITECTURE.md  Threads, protocol, routes, metrics and decisions
   BUILD.md         Build, system dependencies and packaging
@@ -315,7 +316,7 @@ scripts/         Windows and Linux packaging
 
 ## Status and limitations
 
-- Version **0.5.1**, under active development. See [`CHANGELOG.md`](CHANGELOG.md).
+- Version **0.5.2**, under active development. See [`CHANGELOG.md`](CHANGELOG.md).
 - Windows x64 and Linux x86-64. macOS is not supported (Steam SDR exists there,
   but it is untested).
 - Minecraft **Java Edition** only. Bedrock uses UDP/RakNet, which the tunnel
@@ -341,9 +342,11 @@ code, and the PIN is only a door. To report a problem, see
 
 CraftLink is MIT-licensed and open to patches. Bugs and ideas go to
 [Issues](https://github.com/iseaprojects/craftlink/issues); the rules are in
-[`CONTRIBUTING.md`](CONTRIBUTING.md) (English, with a
-[Spanish version](CONTRIBUTING.es.md)). For a security problem, do not open a
-public issue: follow [`SECURITY.md`](SECURITY.md).
+[`CONTRIBUTING.md`](CONTRIBUTING.md) (with a
+[Spanish version](CONTRIBUTING.es.md)). If you contribute with an AI agent,
+point it at [`AGENTS.md`](AGENTS.md): commands, protocol invariants and the
+file map in one page. For a security problem, do not open a public issue:
+follow [`SECURITY.md`](SECURITY.md).
 
 ## License
 

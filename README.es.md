@@ -307,6 +307,7 @@ src/
 locales/
   es.tsv         Traducción al español (los textos de origen son ingleses)
 build.rs         Copia la biblioteca de Steam junto al ejecutable al compilar
+AGENTS.md        Reglas para agentes de IA: invariantes, comandos y mapa
 docs/
   ARCHITECTURE.md  Hilos, protocolo, rutas, métricas y decisiones
   BUILD.md         Compilación, dependencias del sistema y empaquetado
@@ -319,7 +320,7 @@ scripts/         Empaquetado para Windows y Linux
 
 ## Estado y limitaciones
 
-- Versión **0.5.1**, en desarrollo activo. Ver
+- Versión **0.5.2**, en desarrollo activo. Ver
   [`CHANGELOG.es.md`](CHANGELOG.es.md).
 - Windows x64 y Linux x86-64. macOS no está soportado (Steam SDR sí existe,
   pero no se prueba).
@@ -345,9 +346,11 @@ el código, y el PIN es sólo una puerta. Para reportar un problema, mira
 
 CraftLink tiene licencia MIT y acepta parches. Los errores y las ideas van a
 [Issues](https://github.com/iseaprojects/craftlink/issues); las reglas están en
-[`CONTRIBUTING.es.md`](CONTRIBUTING.es.md) (en español, con
-[versión en inglés](CONTRIBUTING.md)). Para un problema de seguridad, no abras
-un issue público: sigue [`SECURITY.es.md`](SECURITY.es.md).
+[`CONTRIBUTING.es.md`](CONTRIBUTING.es.md) (con
+[versión en inglés](CONTRIBUTING.md)). Si contribuyes con un agente de IA,
+dále [`AGENTS.md`](AGENTS.md): comandos, invariantes del protocolo y mapa de
+archivos en una página. Para un problema de seguridad, no abras un issue
+público: sigue [`SECURITY.es.md`](SECURITY.es.md).
 
 ## Licencia
 

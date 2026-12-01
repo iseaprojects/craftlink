@@ -6,6 +6,25 @@ All notable changes to CraftLink. The format follows
 
 **Read this in [Spanish](CHANGELOG.es.md).**
 
+## [0.5.2] - 2026-12-01
+
+### Added
+
+- `AGENTS.md`: the contribution rules written for AI agents — the invariants
+  of the wire protocol, the constants that must not be tuned by feel, the file
+  map, the exact commands and a definition of done.
+- The pull request template now asks whether an AI agent wrote part of the
+  change, and whether the CHANGELOG was updated.
+
+### Changed
+
+- Commit messages are in imperative **English** with optional prefixes
+  (`net:`, `ui:`, `docs:`, `test:`, `build:`), so human and automated
+  contributors follow the same convention.
+- `CONTRIBUTING.md` now spells out the wire-compatibility rules, the protocol
+  constants that stay in Spanish, and what has to be updated in the same PR
+  (CHANGELOG pair, docs, README pair, packaging manuals).
+
 ## [0.5.1] - 2026-12-01
 
 ### Changed

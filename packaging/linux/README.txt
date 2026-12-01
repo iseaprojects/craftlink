@@ -1,4 +1,4 @@
-CraftLink 0.5.1 - Minecraft LAN over the Internet (Steam P2P, no TUN/TAP)
+CraftLink 0.5.2 - Minecraft LAN over the Internet (Steam P2P, no TUN/TAP)
 =========================================================================
 
 WHAT IT IS
@@ -12,6 +12,12 @@ CraftLink starts as an "anonymous game server" and Valve gives it its own
 identity.
 
 The Spanish manual is LEEME.txt, in this same folder.
+
+WHAT'S NEW IN 0.5.2
+-------------------
+* The contributing guide is in English, and there is an AGENTS.md with the
+  rules, the commands and the protocol invariants for the AI agents that
+  contribute to the project.
 
 WHAT'S NEW IN 0.5.1
 -------------------

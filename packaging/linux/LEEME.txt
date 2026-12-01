@@ -1,4 +1,4 @@
-CraftLink 0.5.1 - Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
+CraftLink 0.5.2 - Minecraft LAN por Internet (Steam P2P, sin TUN/TAP)
 =====================================================================
 
 QUÉ ES
@@ -11,6 +11,12 @@ ni Hamachi/ZeroTier.
 NO hace falta cuenta de Steam y NO hace falta tener Steam abierto: CraftLink
 arranca como "game server anónimo" y Valve le da su propia identidad.
 
+
+NOVEDADES DE LA 0.5.2
+---------------------
+* La guía para contribuir está en inglés, y hay un AGENTS.md con las reglas,
+  los comandos y los invariantes del protocolo para los agentes de IA que
+  contribuyan al proyecto.
 
 NOVEDADES DE LA 0.5.1
 ---------------------

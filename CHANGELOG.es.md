@@ -6,6 +6,25 @@ Todos los cambios relevantes de CraftLink. El formato sigue
 
 **Read this in [English](CHANGELOG.md).**
 
+## [0.5.2] - 2026-12-01
+
+### Añadido
+
+- `AGENTS.md`: las reglas de contribución escritas para agentes de IA — los
+  invariantes del protocolo, las constantes que no se tocan a ojo, el mapa de
+  archivos, los comandos exactos y una definición de terminado.
+- La plantilla de pull request pregunta ahora si un agente de IA escribió parte
+  del cambio y si se actualizó el CHANGELOG.
+
+### Cambiado
+
+- Los mensajes de commit van en imperativo y en **inglés**, con prefijos
+  opcionales (`net:`, `ui:`, `docs:`, `test:`, `build:`), para que humanos y
+  agentes sigan la misma convención.
+- `CONTRIBUTING.md` detalla las reglas de compatibilidad del protocolo, las
+  constantes que siguen en español y lo que hay que actualizar en el mismo PR
+  (pareja de CHANGELOG, documentos, pareja de README, manuales de los paquetes).
+
 ## [0.5.1] - 2026-12-01
 
 ### Cambiado

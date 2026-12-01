@@ -1,6 +1,6 @@
 # CraftLink architecture
 
-Technical document of how CraftLink 0.5.1 is built: processes, threads,
+Technical document of how CraftLink 0.5.2 is built: processes, threads,
 protocol, transport, routes and telemetry. It is meant for whoever is going to
 touch the code, not for whoever just wants to play (for that, see
 [`../README.md`](../README.md)).
