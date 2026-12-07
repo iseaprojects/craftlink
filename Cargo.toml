@@ -21,7 +21,7 @@ steamworks = "0.13"
 # misma versión exacta que usa `steamworks` para que sea el mismo crate.
 steamworks-sys = "=0.13.0"
 socket2 = "0.6"
-eframe = "0.37.0"
+eframe = "0.38.0"
 raw-window-handle = "0.6"
 # Lectura del portapapeles para el botón «Pegar y conectar». egui sólo sabe
 # escribir en él; eframe ya usa `arboard` por debajo, así que no añade compilación.
